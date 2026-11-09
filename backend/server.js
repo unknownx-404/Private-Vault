@@ -10,8 +10,8 @@ require('dotenv').config({ path: path.resolve(__dirname, '.env') });
 
 const app = express();
 
-// Enable trust proxy
-app.set('trust proxy', true);
+// Enable trust proxy (1 hop for reverse proxy environments like Render, Railway, Vercel)
+app.set('trust proxy', 1);
 
 // 2. Explicit CORS configuration for local frontend origins (ports 5500, 3000, 5173, etc.)
 const allowedOrigins = [
@@ -52,6 +52,7 @@ const viewLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many view requests from this IP, please try again in a minute.' },
+  validate: { trustProxy: false },
 });
 
 // Admin Endpoint: Limit to 10 requests per 10 minutes per IP
@@ -61,6 +62,7 @@ const createBundleLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many bundle creation attempts, please wait 10 minutes.' },
+  validate: { trustProxy: false },
 });
 
 // Defensive Admin Authentication Middleware (x-admin-key header check)
@@ -85,8 +87,8 @@ app.use(express.text({ type: ['text/plain', 'text/html'], limit: '2mb' }));
 app.use(express.static(path.resolve(__dirname, '../frontend')));
 
 // 4. Redis Client Setup & Missing Credential Warning
-const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
-const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+const redisUrl = (process.env.UPSTASH_REDIS_REST_URL || '').replace(/['"]/g, '').trim();
+const redisToken = (process.env.UPSTASH_REDIS_REST_TOKEN || '').replace(/['"]/g, '').trim();
 
 let redis = null;
 if (!redisUrl || !redisToken) {
