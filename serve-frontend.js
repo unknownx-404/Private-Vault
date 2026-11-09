@@ -24,7 +24,7 @@ const server = http.createServer((req, res) => {
   // Strip query string and parse path
   let reqPath = req.url.split('?')[0];
   if (reqPath === '/' || reqPath === '') {
-    reqPath = '/admin.html';
+    reqPath = '/index.html';
   } else if (!path.extname(reqPath)) {
     reqPath += '.html';
   }

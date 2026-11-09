@@ -955,7 +955,8 @@
               type="text" 
               id="frontendUrl" 
               name="frontendUrl" 
-              placeholder="https://your-domain.vercel.app" 
+              value="https://emilylive.me" 
+              placeholder="https://emilylive.me" 
               required
             >
           </div>
@@ -1118,7 +1119,11 @@
     const statConvRate = document.getElementById('statConvRate');
 
     // Default URLs & Saved Passcode
-    frontendUrlInput.value = window.location.origin;
+    // Primary base domain is https://emilylive.me
+    const defaultFrontendUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+      ? 'https://emilylive.me'
+      : (window.location.origin.includes('emilylive.me') ? window.location.origin : 'https://emilylive.me');
+    frontendUrlInput.value = defaultFrontendUrl;
     backendUrlInput.value = BACKEND_URL;
     const savedAdminPasscode = localStorage.getItem('admin_passcode');
     if (savedAdminPasscode && adminPasscodeInput) {
@@ -1574,8 +1579,9 @@
           throw new Error(data.error || 'Server rejected multi-bundle creation.');
         }
 
+        const baseDomain = frontendUrl || 'https://emilylive.me';
         const viewPath = data.viewUrl.startsWith('/') ? data.viewUrl : `/${data.viewUrl}`;
-        const fullShareUrl = `${frontendUrl}${viewPath}`;
+        const fullShareUrl = `${baseDomain}${viewPath}`;
 
         bundleIdDisplay.textContent = `ID: ${data.bundleId}`;
         shareableLinkInput.value = fullShareUrl;

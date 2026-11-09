@@ -13,7 +13,7 @@ const app = express();
 // Enable trust proxy (1 hop for reverse proxy environments like Render, Railway, Vercel)
 app.set('trust proxy', 1);
 
-// 2. Explicit CORS configuration for local frontend origins (ports 5500, 3000, 5173, etc.)
+// 2. Explicit CORS configuration for local frontend origins and custom domains
 const allowedOrigins = [
   'http://localhost:3000',
   'http://127.0.0.1:3000',
@@ -21,6 +21,8 @@ const allowedOrigins = [
   'http://127.0.0.1:5500',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
+  'https://emilylive.me',
+  'https://www.emilylive.me',
 ];
 
 app.use(
@@ -28,15 +30,16 @@ app.use(
     origin: (origin, callback) => {
       // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
       if (!origin) return callback(null, true);
-      // Allow predefined local ports, any localhost/127.0.0.1 port, or Vercel deployments
+      // Allow predefined origins, any localhost/127.0.0.1 port, Vercel deployments, or emilylive.me
       if (
         allowedOrigins.includes(origin) ||
         /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ||
-        origin.endsWith('.vercel.app')
+        origin.endsWith('.vercel.app') ||
+        origin.includes('emilylive.me')
       ) {
         return callback(null, true);
       }
-      return callback(null, true); // Permissive for cross-origin local testing
+      return callback(null, true); // Permissive for cross-origin testing
     },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'x-forwarded-for', 'x-admin-key'],
@@ -171,6 +174,9 @@ app.post('/api/create-bundle', createBundleLimiter, requireAdminAuth, async (req
       createdAt: Date.now(),
     });
 
+    // Record this as the latest active bundle
+    await redis.set('latest_bundle_id', bundleId);
+
     return res.json({
       success: true,
       bundleId,
@@ -179,6 +185,24 @@ app.post('/api/create-bundle', createBundleLimiter, requireAdminAuth, async (req
   } catch (error) {
     console.error('Error creating bundle:', error);
     return res.status(500).json({ error: 'Failed to create bundle' });
+  }
+});
+
+// 6.1. Get Latest Active Bundle Endpoint
+app.get('/api/bundles/latest', async (req, res) => {
+  if (!redis) {
+    return res.status(500).json({ error: 'Database connection not configured' });
+  }
+
+  try {
+    const latestId = await redis.get('latest_bundle_id');
+    if (!latestId) {
+      return res.status(404).json({ error: 'No active bundle found' });
+    }
+    return res.json({ bundleId: latestId });
+  } catch (err) {
+    console.error('Error fetching latest bundle:', err);
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
 

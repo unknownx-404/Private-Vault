@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>VIP Media Access</title>
+
+  <!-- Open Graph / Meta -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VIP Media Access 🔒">
+  <meta property="og:description" content="Loading private media collection...">
+  <meta property="og:image" content="/preview-thumb.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-color: #0b0c10;
+      --card-bg: rgba(22, 14, 25, 0.75);
+      --card-border: rgba(255, 133, 162, 0.25);
+      --pastel-pink: #ff85a2;
+      --pastel-glow: rgba(255, 133, 162, 0.45);
+      --text-main: #fff5f7;
+      --text-muted: #d0b8cc;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 40%, #201026 0%, #0b0c10 75%);
+    }
+
+    .redirect-container {
+      width: 90%;
+      max-width: 420px;
+      padding: 40px 24px;
+      text-align: center;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 40px rgba(255, 133, 162, 0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: rgba(255, 133, 162, 0.12);
+      border: 1px solid rgba(255, 133, 162, 0.28);
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--pastel-pink);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 26px;
+    }
+
+    .brand-badge span {
+      font-size: 0.95rem;
+    }
+
+    .spinner-wrapper {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spinner {
+      width: 58px;
+      height: 58px;
+      border: 3.5px solid rgba(255, 133, 162, 0.15);
+      border-top-color: var(--pastel-pink);
+      border-right-color: #f7a8b8;
+      border-radius: 50%;
+      animation: spin 0.85s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+      box-shadow: 0 0 20px var(--pastel-glow);
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .spinner-icon {
+      position: absolute;
+      font-size: 1.2rem;
+      opacity: 0.9;
+    }
+
+    .status-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+      transition: color 0.3s ease;
+    }
+
+    .status-sub {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .error-msg {
+      color: #fca5a5;
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 12px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="redirect-container" id="redirectCard">
+    <div class="brand-badge">
+      <span>🔒</span> VIP Media Access
+    </div>
+
+    <div class="spinner-wrapper" id="spinnerWrapper">
+      <div class="spinner" id="spinner"></div>
+      <div class="spinner-icon">✨</div>
+    </div>
+
+    <div class="status-text" id="statusText">Loading private media...</div>
+    <div class="status-sub" id="statusSub">Connecting to secure vault</div>
+  </div>
+
+  <script>
+    (function () {
+      // Production backend URL
+      const BACKEND_URL = 'https://private-vault-k0sz.onrender.com';
+
+      // Fallback for local testing
+      let apiBase = BACKEND_URL;
+      if (
+        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
+        window.location.port !== '3000'
+      ) {
+        apiBase = 'http://localhost:3000';
+      }
+
+      const statusText = document.getElementById('statusText');
+      const statusSub = document.getElementById('statusSub');
+      const spinnerWrapper = document.getElementById('spinnerWrapper');
+
+      async function fetchAndRedirect() {
+        try {
+          const res = await fetch(`${apiBase}/api/bundles/latest`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.bundleId) {
+              statusText.textContent = 'Opening private media...';
+              window.location.replace(`/view.html?id=${encodeURIComponent(data.bundleId)}`);
+              return;
+            }
+          }
+
+          // If no active bundle found (404) or unexpected response
+          if (spinnerWrapper) spinnerWrapper.style.display = 'none';
+          if (statusSub) statusSub.style.display = 'none';
+          statusText.className = 'error-msg';
+          statusText.textContent = 'No active media currently available. Please check back later.';
+        } catch (err) {
+          console.error('Error fetching latest bundle:', err);
+          if (spinnerWrapper) spinnerWrapper.style.display = 'none';
+          if (statusSub) statusSub.style.display = 'none';
+          statusText.className = 'error-msg';
+          statusText.textContent = 'No active media currently available. Please check back later.';
+        }
+      }
+
+      fetchAndRedirect();
+    })();
+  </script>
+</body>
+
+</html>
