@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Emily's Secret World 🔒</title>
+
+  <!-- Open Graph / Facebook / Telegram Meta Tags -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Emily's Secret World 🔒 (One-Time Access)">
+  <meta property="og:description" content="Tap to reveal exclusive photo & video collection before the link expires...">
+  <meta property="og:image" content="/preview-thumb.jpg">
+
+  <!-- Twitter Meta Tags -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Emily's Secret World 🔒">
+  <meta name="twitter:description" content="Tap to reveal exclusive photo & video collection before the link expires...">
+  <meta name="twitter:image" content="/preview-thumb.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #120914;
+      --card-bg: rgba(26, 15, 29, 0.92);
+      --card-border: rgba(255, 133, 162, 0.22);
+      --pastel-pink: #ff85a2;
+      --pastel-pink-glow: rgba(255, 133, 162, 0.35);
+      --rose-gold: #f7a8b8;
+      --champagne-white: #fff5f7;
+      --text-muted: #a992aa;
+      --tg-blue-start: #0088cc;
+      --tg-blue-end: #6c8eff;
+      --cpa-pink-start: #ff758c;
+      --cpa-pink-end: #ff7eb3;
+      --pill-radius: 50px;
+    }
+
+    /* 1. Global Viewport & Touch Optimization */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html {
+      height: 100%;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 133, 162, 0.12) 0%, transparent 60%),
+        radial-gradient(circle at 85% 90%, rgba(247, 168, 184, 0.08) 0%, transparent 55%),
+        radial-gradient(circle at 15% 70%, rgba(255, 117, 140, 0.06) 0%, transparent 50%);
+      color: var(--champagne-white);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(230px + env(safe-area-inset-bottom, 20px));
+      overscroll-behavior: none;
+      -webkit-overflow-scrolling: touch;
+      overflow-x: hidden;
+    }
+
+    /* 1. Chic Influencer Profile Top Bar */
+    .influencer-topbar {
+      position: sticky;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(18, 9, 20, 0.88);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(255, 133, 162, 0.2);
+      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.6);
+      padding: calc(0.65rem + env(safe-area-inset-top, 0px)) 0.9rem 0.65rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .profile-info-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    /* Left Circle Slot: Glowing Avatar Ring */
+    .avatar-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, #ff758c, #f7a8b8, #ffb199);
+      box-shadow: 0 0 14px rgba(255, 133, 162, 0.4);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #251428;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-default-icon {
+      font-size: 1.25rem;
+    }
+
+    /* Brand Title Slot: Influencer Name & Verified Badge */
+    .profile-text-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .influencer-name-row {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    .influencer-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.2px;
+    }
+
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff758c, #ff85a2);
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 0 8px rgba(255, 117, 140, 0.5);
+    }
+
+    .profile-subtext {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .profile-subtext .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--pastel-pink);
+    }
+
+    /* Soft Pill-Shaped Header Badges & Timer */
+    .timer-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(255, 133, 162, 0.12);
+      border: 1px solid rgba(255, 133, 162, 0.35);
+      padding: 0.38rem 0.75rem;
+      border-radius: var(--pill-radius);
+      box-shadow: 0 0 16px rgba(255, 133, 162, 0.2);
+      transition: all 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .timer-pill.active-countdown {
+      background: rgba(255, 117, 140, 0.2);
+      border-color: var(--pastel-pink);
+      box-shadow: 0 0 20px rgba(255, 133, 162, 0.35);
+    }
+
+    .timer-pill.warning {
+      border-color: #ffd166;
+      background: rgba(255, 209, 102, 0.15);
+      animation: pulseWarning 0.9s infinite alternate;
+    }
+
+    .timer-pill.expired {
+      border-color: #ff4d6d;
+      background: rgba(255, 77, 109, 0.15);
+      box-shadow: 0 0 20px rgba(255, 77, 109, 0.3);
+    }
+
+    @keyframes pulseWarning {
+      from {
+        transform: scale(1);
+      }
+
+      to {
+        transform: scale(1.04);
+      }
+    }
+
+    .timer-pill-icon {
+      font-size: 0.85rem;
+    }
+
+    .timer-pill-text {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--pastel-pink);
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .timer-pill.active-countdown .timer-pill-text {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+    }
+
+    .timer-pill.warning .timer-pill-text {
+      color: #ffd166;
+    }
+
+    .timer-pill.expired .timer-pill-text {
+      color: #ff4d6d;
+    }
+
+    /* Content Container */
+    .content-container {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0.85rem 0.75rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      touch-action: pan-y;
+    }
+
+    /* Loading / Decrypting Card */
+    .status-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 2.8rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+      margin: 1.5rem 0;
+    }
+
+    .chic-spinner {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 1.3rem;
+      border: 3px solid rgba(255, 133, 162, 0.15);
+      border-top-color: var(--pastel-pink);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .status-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.4rem;
+    }
+
+    .status-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Media Story Feed */
+    .media-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      width: 100%;
+    }
+
+    /* Sub-Bundle View Cards */
+    .subbundle-view-card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.65), 0 0 25px rgba(255, 133, 162, 0.08);
+      position: relative;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .subbundle-view-card.highlight-card {
+      border-color: rgba(255, 133, 162, 0.45);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75), 0 0 35px rgba(255, 133, 162, 0.16);
+    }
+
+    .subbundle-view-header {
+      padding: 0.95rem 1.15rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 133, 162, 0.15);
+      background: rgba(18, 9, 21, 0.75);
+      backdrop-filter: blur(14px);
+      gap: 0.6rem;
+    }
+
+    .subbundle-title-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .subbundle-view-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Minimal, elegant, oval/pill-shaped media count badge in pastel-pink */
+    .subbundle-count-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(255, 133, 162, 0.12);
+      border: 1px solid rgba(255, 133, 162, 0.28);
+      padding: 0.2rem 0.65rem;
+      border-radius: 50px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--pastel-pink);
+      letter-spacing: 0.2px;
+      width: fit-content;
+      margin-top: 0.25rem;
+      white-space: nowrap;
+    }
+
+    .subbundle-status-chip {
+      padding: 0.28rem 0.65rem;
+      border-radius: 50px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .subbundle-status-chip.chip-free {
+      background: rgba(255, 133, 162, 0.15);
+      border: 1px solid rgba(255, 133, 162, 0.35);
+      color: var(--pastel-pink);
+    }
+
+    .subbundle-status-chip.chip-share {
+      background: linear-gradient(135deg, rgba(0, 136, 204, 0.18), rgba(108, 142, 255, 0.18));
+      border: 1px solid rgba(0, 136, 204, 0.4);
+      color: #6ce1ff;
+    }
+
+    .subbundle-status-chip.chip-cpa {
+      background: rgba(255, 117, 140, 0.15);
+      border: 1px solid rgba(255, 117, 140, 0.35);
+      color: var(--rose-gold);
+    }
+
+    .subbundle-status-chip.chip-unlocked {
+      background: rgba(46, 213, 115, 0.15);
+      border: 1px solid rgba(46, 213, 115, 0.4);
+      color: #2ed573;
+    }
+
+    /* Strict Expired Re-Blur Styles */
+    .media-card.expired-locked img,
+    .media-card.expired-locked video,
+    .media-expired-blur {
+      filter: blur(35px) brightness(0.4) saturate(140%) !important;
+      -webkit-filter: blur(35px) brightness(0.4) saturate(140%) !important;
+      pointer-events: none !important;
+      transform: scale(1.05) !important;
+      transition: filter 0.4s ease, transform 0.4s ease !important;
+    }
+
+    .media-card-expired-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: rgba(18, 9, 21, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      pointer-events: none;
+    }
+
+    .expired-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 77, 109, 0.2);
+      border: 1px solid rgba(255, 77, 109, 0.45);
+      color: #ff4d6d;
+      padding: 0.45rem 1rem;
+      border-radius: 50px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      box-shadow: 0 0 20px rgba(255, 77, 109, 0.35);
+      text-transform: uppercase;
+    }
+
+    .subbundle-view-body {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    /* Share-To-Unlock Vault Locked Card Component */
+    .share-locked-vault {
+      background: radial-gradient(circle at 50% 30%, rgba(255, 133, 162, 0.1) 0%, rgba(18, 9, 21, 0.95) 75%);
+      border: 1px dashed rgba(255, 133, 162, 0.35);
+      border-radius: 20px;
+      padding: 1.8rem 1.1rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.95rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .share-vault-icon-ring {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(28, 14, 30, 0.9);
+      border: 1.5px solid rgba(255, 133, 162, 0.4);
+      box-shadow: 0 0 25px rgba(255, 133, 162, 0.3), inset 0 0 15px rgba(255, 133, 162, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      animation: pulseWarning 1.5s infinite alternate ease-in-out;
+    }
+
+    .share-vault-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .share-vault-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      max-width: 320px;
+    }
+
+    /* Progress Bar Component */
+    .share-progress-box {
+      width: 100%;
+      max-width: 340px;
+      background: rgba(10, 5, 12, 0.7);
+      border: 1px solid rgba(255, 133, 162, 0.2);
+      border-radius: 16px;
+      padding: 0.75rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .share-progress-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .share-progress-track {
+      width: 100%;
+      height: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .share-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff758c, #f7a8b8, #6ce1ff);
+      border-radius: 50px;
+      transition: width 0.4s ease;
+      box-shadow: 0 0 10px rgba(255, 133, 162, 0.5);
+    }
+
+    .share-remaining-text {
+      font-size: 0.7rem;
+      color: var(--rose-gold);
+      font-weight: 600;
+    }
+
+    /* Pulsing Share on Telegram Button */
+    .btn-share-telegram {
+      width: 100%;
+      max-width: 340px;
+      min-height: 48px;
+      height: 48px;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #0088cc 0%, #29b6f6 100%);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 6px 20px rgba(0, 136, 204, 0.45);
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: pulseGlow 1.8s infinite alternate ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      from {
+        box-shadow: 0 4px 15px rgba(0, 136, 204, 0.35);
+        transform: scale(1);
+      }
+      to {
+        box-shadow: 0 6px 25px rgba(0, 136, 204, 0.65), 0 0 15px rgba(108, 225, 255, 0.5);
+        transform: scale(1.02);
+      }
+    }
+
+    .btn-share-telegram:active {
+      transform: scale(0.96);
+    }
+
+    .btn-copy-referral {
+      background: transparent;
+      border: 1px solid rgba(255, 133, 162, 0.3);
+      color: var(--rose-gold);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.45rem 1rem;
+      border-radius: 50px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-copy-referral:hover, .btn-copy-referral:active {
+      background: rgba(255, 133, 162, 0.12);
+      border-color: var(--pastel-pink);
+    }
+
+    /* Multi-Share Buttons Grid */
+    .share-buttons-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .btn-share-social {
+      min-height: 44px;
+      height: 44px;
+      border-radius: 50px;
+      border: 1px solid rgba(255, 133, 162, 0.3);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-share-social:active {
+      transform: scale(0.95);
+    }
+
+    .btn-whatsapp {
+      border-color: rgba(37, 211, 102, 0.45);
+      background: rgba(37, 211, 102, 0.12);
+      color: #25d366;
+    }
+
+    .btn-twitter {
+      border-color: rgba(29, 155, 240, 0.45);
+      background: rgba(29, 155, 240, 0.12);
+      color: #1d9bf0;
+    }
+
+    .btn-native-share {
+      border-color: rgba(255, 133, 162, 0.4);
+      background: rgba(255, 133, 162, 0.12);
+      color: var(--pastel-pink);
+    }
+
+    /* Option C: Custom Promotional / Call-to-Action Card */
+    .cpa-promo-card {
+      background: radial-gradient(circle at 50% 25%, rgba(255, 133, 162, 0.14) 0%, rgba(20, 10, 23, 0.98) 75%);
+      border: 1.5px solid rgba(255, 133, 162, 0.35);
+      border-radius: 22px;
+      padding: 1.85rem 1.25rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.05rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 25px rgba(255, 133, 162, 0.12);
+    }
+
+    .cpa-promo-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, #ff758c, #f7a8b8, #ff7eb3);
+      box-shadow: 0 0 10px rgba(255, 133, 162, 0.5);
+    }
+
+    .cpa-promo-icon-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(32, 16, 35, 0.9);
+      border: 1.5px solid rgba(255, 133, 162, 0.45);
+      box-shadow: 0 0 25px rgba(255, 133, 162, 0.3), inset 0 0 15px rgba(255, 133, 162, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      animation: pulseWarning 1.8s infinite alternate ease-in-out;
+    }
+
+    .cpa-promo-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .cpa-promo-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .cpa-promo-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      max-width: 330px;
+    }
+
+    .btn-cpa-promo-action {
+      width: 100%;
+      max-width: 340px;
+      min-height: 52px;
+      height: 52px;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 8px 25px rgba(255, 117, 140, 0.45);
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-cpa-promo-action:active {
+      transform: scale(0.96);
+    }
+
+    /* Telegram Spoiler / View-Once Media Card */
+    .media-card {
+      width: 100%;
+      background: #000;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 133, 162, 0.25);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.75), 0 0 20px rgba(255, 133, 162, 0.08);
+      position: relative;
+      cursor: pointer;
+      transform: translateZ(0);
+      /* 60fps hardware acceleration */
+    }
+
+    /* Initial Frosted Blur */
+    .media-card img,
+    .media-card video {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 78dvh;
+      min-height: 260px;
+      object-fit: cover;
+      background: #000;
+      border-radius: 21px;
+      pointer-events: none;
+      filter: blur(30px);
+      transform: translateZ(0) scale(1.08);
+      will-change: filter, transform;
+      transition: filter 0.4s ease, transform 0.4s ease;
+    }
+
+    /* Revealed Clear State */
+    .media-card.revealed img,
+    .media-card.revealed video {
+      filter: blur(0px) !important;
+      transform: translateZ(0) scale(1) !important;
+    }
+
+    /* Rose-Tinted Telegram Frosted Shimmer Overlay */
+    .telegram-spoiler-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(110deg,
+          rgba(255, 133, 162, 0.04) 0%,
+          rgba(255, 255, 255, 0.12) 30%,
+          rgba(255, 133, 162, 0.22) 50%,
+          rgba(255, 255, 255, 0.12) 70%,
+          rgba(255, 133, 162, 0.04) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 2.5s infinite linear;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+      touch-action: manipulation;
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -200% 0;
+      }
+
+      100% {
+        background-position: 200% 0;
+      }
+    }
+
+    /* Centered Glassmorphism Unlock Badge with Glowing Rose-Gold Ring */
+    .unlock-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: rgba(28, 14, 30, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 133, 162, 0.5);
+      box-shadow: 0 0 30px rgba(255, 133, 162, 0.35), inset 0 0 16px rgba(255, 133, 162, 0.2);
+      transform: scale(1);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+    }
+
+    .media-card:active .unlock-badge {
+      transform: scale(0.92);
+      box-shadow: 0 0 40px rgba(255, 133, 162, 0.55);
+    }
+
+    .unlock-icon {
+      font-size: 2.1rem;
+      filter: drop-shadow(0 0 10px rgba(255, 117, 140, 0.8));
+      animation: sparkPulse 1.3s infinite alternate ease-in-out;
+    }
+
+    @keyframes sparkPulse {
+      from {
+        transform: scale(0.92);
+      }
+
+      to {
+        transform: scale(1.08);
+      }
+    }
+
+    .unlock-text {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow: 0 0 10px rgba(255, 133, 162, 0.8);
+    }
+
+    /* Expired Vanish Blur */
+    .media-feed.blurred img,
+    .media-feed.blurred video {
+      filter: blur(35px) brightness(0.4) !important;
+      will-change: filter;
+      transform: translateZ(0) scale(1.06) !important;
+      transition: filter 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s ease;
+      pointer-events: none !important;
+    }
+
+    /* Dummy Locked Card (403 ALREADY_VIEWED) */
+    .dummy-locked-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 133, 162, 0.35);
+      border-radius: 24px;
+      padding: 2.8rem 1.4rem;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(255, 133, 162, 0.25);
+    }
+
+    .dummy-lock-icon {
+      font-size: 3.4rem;
+      margin-bottom: 0.8rem;
+      display: block;
+      animation: lockBounce 1.5s infinite alternate ease-in-out;
+    }
+
+    @keyframes lockBounce {
+      from {
+        transform: scale(0.95);
+      }
+
+      to {
+        transform: scale(1.05);
+      }
+    }
+
+    .dummy-lock-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+
+    .dummy-lock-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* 3. Classy Frosted Glass Paywall Sheet */
+    #paywall,
+    .paywall-overlay {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 999;
+      background: rgba(24, 13, 27, 0.96);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-top: 1.5px solid rgba(255, 133, 162, 0.35);
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 -12px 45px rgba(255, 133, 162, 0.22), 0 -4px 25px rgba(0, 0, 0, 0.95);
+      padding-top: 1.4rem;
+      padding-left: calc(1.1rem + env(safe-area-inset-left, 0px));
+      padding-right: calc(1.1rem + env(safe-area-inset-right, 0px));
+      padding-bottom: calc(20px + env(safe-area-inset-bottom, 16px));
+      transform: translateY(115%);
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    #paywall.active,
+    .paywall-overlay.active {
+      transform: translateY(0);
+    }
+
+    .paywall-inner {
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .paywall-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .paywall-subtitle {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .paywall-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      width: 100%;
+    }
+
+    /* Oval / Pill Buttons: border-radius: 50px */
+    .btn-cpa,
+    .btn-telegram {
+      width: 100%;
+      min-height: 52px;
+      height: 52px;
+      border-radius: var(--pill-radius);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 1.02rem;
+      letter-spacing: 0.4px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-cpa:active,
+    .btn-telegram:active {
+      transform: scale(0.96);
+    }
+
+    /* Button 1: Chic Pastel-Pink / Rose-Gold Gradient */
+    .btn-cpa {
+      background: linear-gradient(135deg, var(--cpa-pink-start) 0%, var(--cpa-pink-end) 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 25px rgba(255, 117, 140, 0.45);
+    }
+
+    /* Button 2: Telegram Blue Gradient */
+    .btn-telegram {
+      background: linear-gradient(135deg, var(--tg-blue-start) 0%, var(--tg-blue-end) 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 25px rgba(0, 136, 204, 0.4);
+    }
+
+    .btn-icon-svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .paywall-guarantee {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+    }
+
+    .paywall-guarantee span {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    /* Anti-Piracy Print Protection */
+    @media print {
+      body {
+        display: none !important;
+      }
+    }
+
+    /* Media Touch & Selection Protection */
+    .media-card img,
+    .media-card video {
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+    }
+
+    /* Screen Shield Overlay (onblur / recording / app switch defense) */
+    .screen-shield-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: rgba(18, 9, 20, 0.98);
+      backdrop-filter: blur(42px);
+      -webkit-backdrop-filter: blur(42px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      color: #ff85a2;
+    }
+
+    body.screen-shield-active .screen-shield-overlay {
+      display: flex;
+    }
+
+    .shield-badge {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: rgba(255, 133, 162, 0.12);
+      border: 1.5px solid rgba(255, 133, 162, 0.4);
+      box-shadow: 0 0 30px rgba(255, 133, 162, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      margin-bottom: 1.2rem;
+      animation: sparkPulse 1.2s infinite alternate ease-in-out;
+    }
+
+    .shield-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+
+    .shield-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      max-width: 320px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body oncontextmenu="return false;" ondragstart="return false;" onselectstart="return false;">
+
+  <!-- Screen Shield Overlay -->
+  <div class="screen-shield-overlay" id="screenShieldOverlay">
+    <div class="shield-badge">🛡️</div>
+    <h3 class="shield-title">Screen Shield Active</h3>
+    <p class="shield-desc">Switching tabs or losing window focus triggers single-view security protection.</p>
+  </div>
+
+  <!-- 1. Chic Influencer Profile Top Bar -->
+  <header class="influencer-topbar">
+    <div class="profile-info-group">
+      <!-- Left Circle Slot: Glowing Rose Ring & Avatar -->
+      <div class="avatar-ring">
+        <div class="avatar-inner">
+          <img id="creatorAvatarImg" class="avatar-img" src="" alt="Avatar" style="display: none;">
+          <span id="creatorAvatarDefaultIcon" class="avatar-default-icon">🌸</span>
+        </div>
+      </div>
+
+      <!-- Brand Title Slot: Influencer Name & Verified Badge -->
+      <div class="profile-text-wrap">
+        <div class="influencer-name-row">
+          <span class="influencer-name" id="creatorNameDisplay">Mia Rose ✨</span>
+          <span class="verified-badge" title="Verified Creator">✓</span>
+        </div>
+        <div class="profile-subtext">
+          <span>VIP Exclusive</span>
+          <span class="dot"></span>
+          <span>Single-View</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Soft Pill Status & Timer Badge -->
+    <div class="timer-pill" id="timerPill">
+      <span class="timer-pill-icon" id="timerIcon">🔒</span>
+      <span class="timer-pill-text" id="timerDigits">Tap to view</span>
+    </div>
+  </header>
+
+  <!-- Mobile Feed Area -->
+  <main class="content-container">
+    <!-- Status / Decrypting Loader -->
+    <div class="status-card" id="statusCard">
+      <div class="chic-spinner"></div>
+      <div class="status-title" id="statusTitle">Preparing VIP Drop...</div>
+      <div class="status-desc" id="statusDesc">Decrypting single-view memory safely inside ephemeral sandbox</div>
+    </div>
+
+    <!-- Media Feed (Story/Post style) -->
+    <div class="media-feed" id="mediaFeed"></div>
+  </main>
+
+  <!-- 3. Classy Frosted Glass Paywall Bottom Sheet -->
+  <div class="paywall-overlay" id="paywall">
+    <div class="paywall-inner">
+      <h2 class="paywall-title">Exclusive Access Expired 🔒</h2>
+      <p class="paywall-subtitle" id="paywallSubtitle">Unlock full collection & private VIP content</p>
+
+      <div class="paywall-actions">
+        <!-- Button 1 (Pink Gradient): CPA Offer -->
+        <a href="https://example.com/cpa-offer" id="btnCpaOffer" class="btn-cpa" target="_blank" rel="noopener noreferrer">
+          <span>💖</span> Full Access
+        </a>
+
+        <!-- Button 2 (Telegram Blue Gradient): Telegram Invite -->
+        <a href="https://t.me/your_private_channel" id="btnTelegramVip" class="btn-telegram" target="_blank" rel="noopener noreferrer">
+          <svg class="btn-icon-svg" viewBox="0 0 24 24">
+            <path
+              d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
+          </svg>
+          Join TG Private
+        </a>
+      </div>
+
+      <div class="paywall-guarantee">
+        <span>✨ Instant Access</span>
+        <span>•</span>
+        <span>🔒 100% Confidential</span>
+        <span>•</span>
+        <span>💎 VIP Content</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PRODUCTION CONFIGURATION
+    // Set this to your deployed Render backend URL (e.g. 'https://your-api.onrender.com')
+    // Defaults to 'http://localhost:3000' for local development.
+    // =========================================================================
+    const BACKEND_URL = 'http://localhost:3000';
+
+    // Security & Gesture Protections
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('dragstart', (e) => e.preventDefault());
+    document.addEventListener('selectstart', (e) => e.preventDefault());
+    document.addEventListener('gesturestart', (e) => e.preventDefault());
+    document.addEventListener('gesturechange', (e) => e.preventDefault());
+    document.addEventListener('gestureend', (e) => e.preventDefault());
+
+    document.addEventListener('keydown', (e) => {
+      if (
+        (e.ctrlKey && (e.key === 's' || e.key === 'u' || e.key === 'p')) ||
+        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'C' || e.key === 'J')) ||
+        e.key === 'F12'
+      ) {
+        e.preventDefault();
+      }
+    });
+
+    // DOM Elements
+    const creatorNameDisplay = document.getElementById('creatorNameDisplay');
+    const creatorAvatarImg = document.getElementById('creatorAvatarImg');
+    const creatorAvatarDefaultIcon = document.getElementById('creatorAvatarDefaultIcon');
+    const paywallSubtitle = document.getElementById('paywallSubtitle');
+    const btnCpaOffer = document.getElementById('btnCpaOffer');
+    const btnTelegramVip = document.getElementById('btnTelegramVip');
+
+    const statusCard = document.getElementById('statusCard');
+    const mediaFeed = document.getElementById('mediaFeed');
+    const timerPill = document.getElementById('timerPill');
+    const timerDigits = document.getElementById('timerDigits');
+    const timerIcon = document.getElementById('timerIcon');
+    const paywall = document.getElementById('paywall');
+
+    // In-memory active blob URLs array & state
+    let activeBlobUrls = [];
+    let countdownInterval = null;
+    let isRevealed = false;
+    let activeBackendUrl = BACKEND_URL;
+
+    // User & Referral State
+    let currentUserId = null;
+    let currentReferralCount = 0;
+    let globalBundleData = null;
+    let referralPollInterval = null;
+
+    // Parse 'id' and 'ref' from URL query
+    const urlParams = new URLSearchParams(window.location.search);
+    const bundleId = urlParams.get('id');
+    const referrerId = urlParams.get('ref');
+
+    // Generate basic client fingerprint
+    function generateClientFingerprint() {
+      try {
+        const raw = `${navigator.userAgent}::${window.screen.width}x${window.screen.height}::${window.screen.colorDepth || 24}`;
+        return btoa(unescape(encodeURIComponent(raw)));
+      } catch (e) {
+        return btoa('fallback-client-fingerprint');
+      }
+    }
+
+    // Convert Base64 Data URL to Blob using fetch
+    async function base64DataUrlToBlob(dataUrl) {
+      const res = await fetch(dataUrl);
+      return await res.blob();
+    }
+
+    // Format remaining seconds into MM:SS
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    // Helper: Construct personal viral referral share URL
+    function getViralShareUrl() {
+      const origin = window.location.origin;
+      const pathname = window.location.pathname;
+      return `${origin}${pathname}?id=${encodeURIComponent(bundleId)}&ref=${encodeURIComponent(currentUserId || '')}`;
+    }
+
+    // Post-Timer Vanish & Lock Transition
+    function triggerVanishAndLock(cardElem, subBundleId) {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+
+      // Update timer display
+      timerDigits.textContent = '00:00';
+      timerPill.classList.remove('warning', 'active-countdown');
+      timerPill.classList.add('expired');
+
+      // Blur media elements inside target card or entire feed
+      const targetScope = cardElem || mediaFeed;
+      if (targetScope) {
+        // a) Immediately stop all video playbacks: video.pause()
+        const videos = targetScope.querySelectorAll('video');
+        videos.forEach(v => {
+          try { v.pause(); } catch (e) { }
+        });
+
+        // b) Instantly add the blur CSS class to all images and videos within that sub-bundle card:
+        //    filter: blur(35px) brightness(0.4) saturate(140%);
+        //    pointer-events: none;
+        //    transform: scale(1.05);
+        const mediaElems = targetScope.querySelectorAll('img, video');
+        mediaElems.forEach(el => {
+          el.style.setProperty('filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
+          el.style.setProperty('-webkit-filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
+          el.style.setProperty('pointer-events', 'none', 'important');
+          el.style.setProperty('transform', 'scale(1.05)', 'important');
+        });
+
+        const cards = targetScope.classList?.contains('media-card') ? [targetScope] : targetScope.querySelectorAll('.media-card');
+        cards.forEach(mc => {
+          mc.classList.remove('revealed');
+          mc.classList.add('expired-locked');
+          mc.style.pointerEvents = 'none';
+          mc.onclick = null;
+
+          if (!mc.querySelector('.media-card-expired-overlay')) {
+            const expiredOverlay = document.createElement('div');
+            expiredOverlay.className = 'media-card-expired-overlay';
+            expiredOverlay.innerHTML = `
+              <div class="expired-badge">
+                <span>🔒</span> ACCESS EXPIRED
+              </div>
+            `;
+            mc.appendChild(expiredOverlay);
+          }
+        });
+
+        const parentCard = cardElem?.closest?.('.subbundle-view-card') || cardElem;
+        if (parentCard) {
+          const chip = parentCard.querySelector('.subbundle-status-chip');
+          if (chip) {
+            chip.className = 'subbundle-status-chip chip-free';
+            chip.innerHTML = '<span>🔒</span> Expired';
+          }
+        }
+      }
+
+      // c) Wipe all in-memory Blob references via URL.revokeObjectURL() so raw files cannot be inspected
+      activeBlobUrls.forEach(url => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (e) { }
+      });
+      activeBlobUrls = [];
+
+      // Mark expired on backend if applicable
+      if (bundleId && subBundleId) {
+        const clientFingerprint = generateClientFingerprint();
+        fetch(`${activeBackendUrl}/api/expire-subbundle/${encodeURIComponent(bundleId)}/${encodeURIComponent(subBundleId)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: currentUserId, clientFingerprint })
+        }).catch(() => { });
+      }
+
+      // e) Smoothly display the locked Paywall overlay containing Full Access and Join TG Private buttons
+      document.body.classList.remove('screen-shield-active');
+      paywall.classList.add('active');
+    }
+
+    // Start Countdown Timer
+    function startCountdown(totalSeconds, onTick, onExpire) {
+      if (countdownInterval) clearInterval(countdownInterval);
+      let remaining = Math.max(0, parseInt(totalSeconds, 10) || 60);
+      const targetTime = Date.now() + (remaining * 1000);
+
+      const update = () => {
+        const diffMs = targetTime - Date.now();
+        const currentSeconds = Math.max(0, Math.ceil(diffMs / 1000));
+
+        timerDigits.textContent = formatTime(currentSeconds);
+        if (onTick) onTick(currentSeconds);
+
+        if (currentSeconds <= 10 && currentSeconds > 0) {
+          timerPill.classList.add('warning');
+        }
+
+        if (currentSeconds <= 0) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+          if (onExpire) onExpire();
+        }
+      };
+
+      update();
+      countdownInterval = setInterval(update, 250);
+    }
+
+    // =========================================================================
+    // SUB-BUNDLE RENDERING ENGINE
+    // =========================================================================
+
+    // Helper: Format media count badge strictly as "{photoCount} photos and {videoCount} videos"
+    function formatMediaCount(subBundle) {
+      let photoCount = 0;
+      let videoCount = 0;
+
+      if (typeof subBundle.photoCount === 'number' || typeof subBundle.videoCount === 'number') {
+        photoCount = subBundle.photoCount || 0;
+        videoCount = subBundle.videoCount || 0;
+      } else if (Array.isArray(subBundle.items) && subBundle.items.length > 0) {
+        photoCount = subBundle.items.filter(i => i.type === 'image').length;
+        videoCount = subBundle.items.filter(i => i.type === 'video').length;
+      } else if (typeof subBundle.itemCount === 'number') {
+        photoCount = subBundle.itemCount;
+        videoCount = 0;
+      }
+
+      const parts = [];
+      if (photoCount > 0) {
+        parts.push(`${photoCount} photo${photoCount === 1 ? '' : 's'}`);
+      }
+      if (videoCount > 0) {
+        parts.push(`${videoCount} video${videoCount === 1 ? '' : 's'}`);
+      }
+
+      if (parts.length === 0) {
+        return '0 photos';
+      }
+      return parts.join(' and ');
+    }
+
+    // Client-Intent Share Progress Helpers (Option B)
+    function getLocalShareCount(bId, sbId) {
+      if (!bId || !sbId) return 0;
+      try {
+        const val = localStorage.getItem(`shares_${bId}_${sbId}`);
+        return val ? parseInt(val, 10) || 0 : 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function incrementLocalShareCount(bId, sbId) {
+      if (!bId || !sbId) return 1;
+      try {
+        const cur = getLocalShareCount(bId, sbId);
+        const updated = cur + 1;
+        localStorage.setItem(`shares_${bId}_${sbId}`, String(updated));
+        return updated;
+      } catch (e) {
+        return 1;
+      }
+    }
+
+    // Defensive URL Validation (Strictly permits only http:// and https:// protocol)
+    function sanitizeSafeUrl(rawUrl, fallback = '#') {
+      if (!rawUrl || typeof rawUrl !== 'string') return fallback;
+      const trimmed = rawUrl.trim();
+      // Strictly require http:// or https:// (case-insensitive) - rejects javascript:, data:, vbscript:
+      if (/^https?:\/\//i.test(trimmed)) {
+        return trimmed;
+      }
+      return fallback;
+    }
+
+    // Render a Free View-Once Sub-Bundle Card
+    async function renderFreeViewOnceCard(subBundle, card) {
+      const body = card.querySelector('.subbundle-view-body');
+      body.innerHTML = '';
+
+      const items = subBundle.items || [];
+      const timerDuration = subBundle.timerSeconds || 60;
+      const chip = card.querySelector('.subbundle-status-chip');
+
+      // 1. If already expired (e.g. user refreshes the page or re-opens link after expiration)
+      if (subBundle.expired) {
+        if (chip) {
+          chip.className = 'subbundle-status-chip chip-free';
+          chip.innerHTML = '<span>🔒</span> Expired';
+        }
+
+        // Load media directly in blurred, locked state without any reveal option
+        if (items.length > 0) {
+          for (const item of items) {
+            const mediaCard = document.createElement('div');
+            mediaCard.className = 'media-card expired-locked';
+            mediaCard.style.pointerEvents = 'none';
+
+            try {
+              const blob = await base64DataUrlToBlob(item.data);
+              const blobUrl = URL.createObjectURL(blob);
+
+              if (item.type === 'video') {
+                const video = document.createElement('video');
+                video.src = blobUrl;
+                video.playsInline = true;
+                video.muted = true;
+                video.style.setProperty('filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
+                video.style.setProperty('-webkit-filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
+                video.style.setProperty('pointer-events', 'none', 'important');
+                video.style.setProperty('transform', 'scale(1.05)', 'important');
+                mediaCard.appendChild(video);
+              } else {
+                const img = document.createElement('img');
+                img.src = blobUrl;
+                img.alt = item.name || 'Expired Media';
+                img.style.setProperty('filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
+                img.style.setProperty('-webkit-filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
+                img.style.setProperty('pointer-events', 'none', 'important');
+                img.style.setProperty('transform', 'scale(1.05)', 'important');
+                mediaCard.appendChild(img);
+              }
+
+              // Expired lock badge overlay
+              const expiredOverlay = document.createElement('div');
+              expiredOverlay.className = 'media-card-expired-overlay';
+              expiredOverlay.innerHTML = `
+                <div class="expired-badge">
+                  <span>🔒</span> ACCESS EXPIRED
+                </div>
+              `;
+              mediaCard.appendChild(expiredOverlay);
+              body.appendChild(mediaCard);
+
+              // Immediately wipe Blob URL from RAM so raw files cannot be retrieved
+              URL.revokeObjectURL(blobUrl);
+            } catch (e) {
+              console.error('Error rendering expired media:', e);
+            }
+          }
+        } else {
+          body.innerHTML = `
+            <div class="dummy-locked-card" style="padding: 1.8rem 1rem;">
+              <span class="dummy-lock-icon" style="font-size: 2.2rem;">🔒</span>
+              <h3 class="dummy-lock-title" style="font-size: 1.15rem;">Access Expired</h3>
+              <p class="dummy-lock-desc" style="font-size: 0.8rem;">
+                This free view-once drop was ephemeral and has already expired for your device.
+              </p>
+            </div>
+          `;
+        }
+
+        // Smoothly display the locked Paywall overlay containing Full Access and Join TG Private buttons
+        paywall.classList.add('active');
+        timerIcon.textContent = '🔒';
+        timerDigits.textContent = 'LOCKED';
+        timerPill.classList.add('expired');
+        return;
+      }
+
+      // 2. Not expired yet: Render with Telegram spoiler frosted shimmer blur
+      const cardMediaCards = [];
+
+      for (const item of items) {
+        const mediaCard = document.createElement('div');
+        mediaCard.className = 'media-card';
+        cardMediaCards.push(mediaCard);
+
+        try {
+          const blob = await base64DataUrlToBlob(item.data);
+          const blobUrl = URL.createObjectURL(blob);
+          activeBlobUrls.push(blobUrl);
+
+          if (item.type === 'video') {
+            const video = document.createElement('video');
+            video.src = blobUrl;
+            video.playsInline = true;
+            video.muted = true;
+            video.loop = true;
+            video.setAttribute('controlsList', 'nodownload nofullscreen noplaybackrate');
+            video.setAttribute('disablePictureInPicture', '');
+            video.setAttribute('playsinline', '');
+            video.setAttribute('webkit-playsinline', '');
+            video.setAttribute('ondragstart', 'return false;');
+            mediaCard.appendChild(video);
+          } else {
+            const img = document.createElement('img');
+            img.src = blobUrl;
+            img.alt = item.name || 'Exclusive Media';
+            img.loading = 'eager';
+            img.setAttribute('ondragstart', 'return false;');
+            mediaCard.appendChild(img);
+          }
+
+          // Telegram Frosted Shimmer Overlay with Circular Unlock Badge
+          const spoilerOverlay = document.createElement('div');
+          spoilerOverlay.className = 'telegram-spoiler-overlay';
+          spoilerOverlay.innerHTML = `
+            <div class="unlock-badge">
+              <span class="unlock-icon">✨</span>
+              <span class="unlock-text">Tap to view</span>
+            </div>
+          `;
+          mediaCard.appendChild(spoilerOverlay);
+
+          // Tap-to-Reveal Handler
+          const handleReveal = function () {
+            if (mediaCard.classList.contains('revealed') || mediaCard.classList.contains('expired-locked')) return;
+            isRevealed = true;
+
+            // Reveal all media cards in this sub-bundle
+            cardMediaCards.forEach(mc => {
+              mc.classList.add('revealed');
+              const ov = mc.querySelector('.telegram-spoiler-overlay');
+              if (ov) {
+                ov.style.opacity = '0';
+                ov.style.pointerEvents = 'none';
+                setTimeout(() => ov.remove(), 400);
+              }
+              const v = mc.querySelector('video');
+              if (v) v.play().catch(() => { });
+            });
+
+            timerIcon.textContent = '⏱️';
+            timerPill.classList.add('active-countdown');
+
+            // Start countdown
+            startCountdown(
+              timerDuration,
+              null,
+              // When remaining <= 0 (Timer Expiry):
+              () => {
+                // a) Immediately stop all video playbacks: video.pause()
+                const videos = card.querySelectorAll('video');
+                videos.forEach(v => {
+                  try { v.pause(); } catch (e) { }
+                });
+
+                // b) Instantly add blur CSS class to all images and videos within that sub-bundle card:
+                //    filter: blur(35px) brightness(0.4) saturate(140%);
+                //    pointer-events: none;
+                //    transform: scale(1.05);
+                const mediaElems = card.querySelectorAll('img, video');
+                mediaElems.forEach(el => {
+                  el.style.setProperty('filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
+                  el.style.setProperty('-webkit-filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
+                  el.style.setProperty('pointer-events', 'none', 'important');
+                  el.style.setProperty('transform', 'scale(1.05)', 'important');
+                });
+
+                // d) Remove any tap-to-reveal listeners so the user cannot click to unblur again
+                cardMediaCards.forEach(mc => {
+                  mc.classList.remove('revealed');
+                  mc.classList.add('expired-locked');
+                  mc.style.pointerEvents = 'none';
+                  mc.removeEventListener('click', handleReveal);
+                  mc.onclick = null;
+
+                  if (!mc.querySelector('.media-card-expired-overlay')) {
+                    const expiredOverlay = document.createElement('div');
+                    expiredOverlay.className = 'media-card-expired-overlay';
+                    expiredOverlay.innerHTML = `
+                      <div class="expired-badge">
+                        <span>🔒</span> ACCESS EXPIRED
+                      </div>
+                    `;
+                    mc.appendChild(expiredOverlay);
+                  }
+                });
+
+                // c) Wipe all in-memory Blob references via URL.revokeObjectURL() so raw files cannot be retrieved
+                activeBlobUrls.forEach(url => {
+                  try { URL.revokeObjectURL(url); } catch (e) { }
+                });
+                activeBlobUrls = [];
+
+                // Update sub-bundle status chip & top timer pill
+                if (chip) {
+                  chip.className = 'subbundle-status-chip chip-free';
+                  chip.innerHTML = '<span>🔒</span> Expired';
+                }
+                timerDigits.textContent = '00:00';
+                timerPill.classList.remove('warning', 'active-countdown');
+                timerPill.classList.add('expired');
+
+                // Mark expired on backend
+                const clientFingerprint = generateClientFingerprint();
+                fetch(`${activeBackendUrl}/api/expire-subbundle/${encodeURIComponent(bundleId)}/${encodeURIComponent(subBundle.id)}`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ userId: currentUserId, clientFingerprint })
+                }).catch(() => { });
+
+                // e) Smoothly display the locked Paywall overlay containing Full Access and Join TG Private buttons
+                document.body.classList.remove('screen-shield-active');
+                paywall.classList.add('active');
+              }
+            );
+          };
+
+          mediaCard.addEventListener('click', handleReveal);
+          body.appendChild(mediaCard);
+        } catch (err) {
+          console.error('Error rendering media item blob:', err);
+        }
+      }
+    }
+
+    // Render a Share-to-Unlock Sub-Bundle Card with Client-Intent Tracking (Option B)
+    async function renderShareUnlockCard(subBundle, card) {
+      const body = card.querySelector('.subbundle-view-body');
+      const target = subBundle.shareTarget || 3;
+      const localCount = getLocalShareCount(bundleId, subBundle.id);
+      const count = Math.max(localCount, currentReferralCount || 0);
+      const isUnlocked = subBundle.unlocked || count >= target;
+
+      if (isUnlocked && subBundle.items && subBundle.items.length > 0) {
+        subBundle.unlocked = true;
+        const chip = card.querySelector('.subbundle-status-chip');
+        if (chip) {
+          chip.className = 'subbundle-status-chip chip-unlocked';
+          chip.textContent = '✅ Unlocked';
+        }
+        const countPill = card.querySelector('.subbundle-count-pill');
+        if (countPill) {
+          countPill.textContent = formatMediaCount(subBundle);
+        }
+
+        // Render unlocked media items directly
+        body.innerHTML = `
+          <div style="background: rgba(46, 213, 115, 0.12); border: 1px solid rgba(46, 213, 115, 0.35); border-radius: 14px; padding: 0.65rem 0.95rem; text-align: center; color: #2ed573; font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+            <span>🎉</span> Unlocked VIP Vault (${target} Shares Completed!)
+          </div>
+        `;
+
+        for (const item of subBundle.items) {
+          const mediaCard = document.createElement('div');
+          mediaCard.className = 'media-card revealed';
+
+          try {
+            const blob = await base64DataUrlToBlob(item.data);
+            const blobUrl = URL.createObjectURL(blob);
+            activeBlobUrls.push(blobUrl);
+
+            if (item.type === 'video') {
+              const video = document.createElement('video');
+              video.src = blobUrl;
+              video.playsInline = true;
+              video.muted = true;
+              video.loop = true;
+              video.autoplay = true;
+              video.setAttribute('controlsList', 'nodownload nofullscreen noplaybackrate');
+              video.setAttribute('disablePictureInPicture', '');
+              video.setAttribute('playsinline', '');
+              video.setAttribute('webkit-playsinline', '');
+              video.setAttribute('ondragstart', 'return false;');
+              mediaCard.appendChild(video);
+            } else {
+              const img = document.createElement('img');
+              img.src = blobUrl;
+              img.alt = item.name || 'Exclusive Media';
+              img.loading = 'eager';
+              img.setAttribute('ondragstart', 'return false;');
+              mediaCard.appendChild(img);
+            }
+
+            body.appendChild(mediaCard);
+          } catch (e) {
+            console.error('Error rendering unlocked media blob:', e);
+          }
+        }
+        return;
+      }
+
+      // Render Locked State with Intent-Based Dynamic Progress Bar & Multi-Share Actions
+      const percentage = Math.min(100, Math.round((count / target) * 100));
+      const remaining = Math.max(0, target - count);
+
+      body.innerHTML = `
+        <div class="share-locked-vault" id="vault_${subBundle.id}">
+          <div class="share-vault-icon-ring">
+            <span>✈️</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+            <h3 class="share-vault-title">${subBundle.title}</h3>
+            <p class="share-vault-desc">Share this private link with ${target} friends to unlock this secret vault instantly!</p>
+          </div>
+
+          <!-- Progress Bar Component -->
+          <div class="share-progress-box">
+            <div class="share-progress-labels">
+              <span style="color: var(--text-muted);">Share Progress</span>
+              <span style="color: var(--pastel-pink);" id="prog_label_${subBundle.id}">Shared: <strong id="prog_num_${subBundle.id}">${count}</strong>/${target}</span>
+            </div>
+            <div class="share-progress-track">
+              <div class="share-progress-fill" id="prog_fill_${subBundle.id}" style="width: ${percentage}%;"></div>
+            </div>
+            <div class="share-remaining-text" id="rem_label_${subBundle.id}">
+              ${remaining > 0 ? `${remaining} more share${remaining > 1 ? 's' : ''} needed to unlock` : 'Target reached! Unlocking vault...'}
+            </div>
+          </div>
+
+          <!-- 1. Primary Pulsing Telegram Button -->
+          <button type="button" class="btn-share-telegram" id="share_tg_btn_${subBundle.id}">
+            <svg style="width: 20px; height: 20px; fill: currentColor;" viewBox="0 0 24 24">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+            </svg>
+            Share on Telegram (+1)
+          </button>
+
+          <!-- 2. Multi-Share Row: WhatsApp & Twitter / X -->
+          <div class="share-buttons-grid">
+            <button type="button" class="btn-share-social btn-whatsapp" id="share_wa_btn_${subBundle.id}">
+              <span>💬</span> WhatsApp (+1)
+            </button>
+            <button type="button" class="btn-share-social btn-twitter" id="share_tw_btn_${subBundle.id}">
+              <span>🐦</span> X / Twitter (+1)
+            </button>
+          </div>
+
+          <!-- 3. Native Share App (Mobile Web Share API) -->
+          <button type="button" class="btn-share-social btn-native-share" id="share_native_btn_${subBundle.id}" style="width: 100%; max-width: 340px;">
+            <span>📲</span> Share to Any App (+1)
+          </button>
+
+          <!-- 4. Copy Personal Invite Link -->
+          <button type="button" class="btn-copy-referral" id="copy_link_btn_${subBundle.id}">
+            <span>📋</span> Copy Personal Invite Link (+1)
+          </button>
+        </div>
+      `;
+
+      // Intent-based execution handler
+      async function executeShareAction(channel) {
+        // Increment client intent count
+        const newCount = incrementLocalShareCount(bundleId, subBundle.id);
+        trackPaywallClick('tg_click');
+
+        // Immediate UI Progress update
+        const pct = Math.min(100, Math.round((newCount / target) * 100));
+        const rem = Math.max(0, target - newCount);
+
+        const progLabel = body.querySelector(`#prog_label_${subBundle.id}`);
+        const progFill = body.querySelector(`#prog_fill_${subBundle.id}`);
+        const remLabel = body.querySelector(`#rem_label_${subBundle.id}`);
+
+        if (progLabel) progLabel.innerHTML = `Shared: <strong id="prog_num_${subBundle.id}">${newCount}</strong>/${target}`;
+        if (progFill) progFill.style.width = `${pct}%`;
+        if (remLabel) {
+          remLabel.textContent = rem > 0 
+            ? `${rem} more share${rem > 1 ? 's' : ''} needed to unlock` 
+            : 'Target reached! Unlocking vault...';
+        }
+
+        // Open share channel intent
+        const shareUrl = getViralShareUrl();
+        const creatorName = globalBundleData?.influencerName || 'Mia Rose';
+        const shareText = `Check out ${creatorName}'s exclusive secret vault before it vanishes! 🤫🔥`;
+
+        if (channel === 'telegram') {
+          const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+          window.open(tgShareUrl, '_blank');
+        } else if (channel === 'whatsapp') {
+          const waShareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + shareUrl)}`;
+          window.open(waShareUrl, '_blank');
+        } else if (channel === 'twitter') {
+          const twShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+          window.open(twShareUrl, '_blank');
+        } else if (channel === 'native') {
+          if (navigator.share) {
+            navigator.share({ title: creatorName, text: shareText, url: shareUrl }).catch(() => {});
+          } else {
+            try { await navigator.clipboard.writeText(shareUrl); } catch(e){}
+          }
+        } else if (channel === 'copy') {
+          const copyBtn = body.querySelector(`#copy_link_btn_${subBundle.id}`);
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            if (copyBtn) copyBtn.innerHTML = '<span>✨</span> Invite Link Copied! (+1)';
+            setTimeout(() => {
+              if (copyBtn) copyBtn.innerHTML = '<span>📋</span> Copy Personal Invite Link (+1)';
+            }, 2000);
+          } catch (e) {
+            prompt('Copy your personal invite link:', shareUrl);
+          }
+        }
+
+        // Check for instant unlock
+        if (newCount >= target) {
+          subBundle.unlocked = true;
+          const chip = card.querySelector('.subbundle-status-chip');
+          if (chip) {
+            chip.className = 'subbundle-status-chip chip-unlocked';
+            chip.textContent = '✅ Unlocked';
+          }
+          const countPill = card.querySelector('.subbundle-count-pill');
+          if (countPill) {
+            countPill.textContent = formatMediaCount(subBundle);
+          }
+          // Reveal media items immediately without waiting for server verification!
+          setTimeout(() => {
+            renderShareUnlockCard(subBundle, card);
+          }, 250);
+        }
+      }
+
+      // Event Listeners
+      const shareTgBtn = body.querySelector(`#share_tg_btn_${subBundle.id}`);
+      const shareWaBtn = body.querySelector(`#share_wa_btn_${subBundle.id}`);
+      const shareTwBtn = body.querySelector(`#share_tw_btn_${subBundle.id}`);
+      const shareNativeBtn = body.querySelector(`#share_native_btn_${subBundle.id}`);
+      const copyBtn = body.querySelector(`#copy_link_btn_${subBundle.id}`);
+
+      if (shareTgBtn) shareTgBtn.addEventListener('click', () => executeShareAction('telegram'));
+      if (shareWaBtn) shareWaBtn.addEventListener('click', () => executeShareAction('whatsapp'));
+      if (shareTwBtn) shareTwBtn.addEventListener('click', () => executeShareAction('twitter'));
+      if (shareNativeBtn) shareNativeBtn.addEventListener('click', () => executeShareAction('native'));
+      if (copyBtn) copyBtn.addEventListener('click', () => executeShareAction('copy'));
+    }
+
+    // Render an Option C Custom Promotional / Call-to-Action Card (Defensive XSS Protection)
+    function renderCpaOnlyCard(subBundle, card) {
+      const body = card.querySelector('.subbundle-view-body');
+      body.innerHTML = '';
+
+      const rawUrl = subBundle.targetUrl || subBundle.cpaLink || globalBundleData?.cpaLink || 'https://example.com/cpa-offer';
+      const safeTargetUrl = sanitizeSafeUrl(rawUrl, 'https://example.com/cpa-offer');
+      const title = subBundle.title || '1-on-1 Live Video Chat ✨';
+      const desc = subBundle.description || 'Create a quick free account to start private live video chat now.';
+      const buttonText = subBundle.buttonText || 'Open Free Account & Chat';
+
+      // Build DOM elements safely to prevent any XSS injection
+      const promoCard = document.createElement('div');
+      promoCard.className = 'cpa-promo-card';
+
+      const iconRing = document.createElement('div');
+      iconRing.className = 'cpa-promo-icon-ring';
+      const iconSpan = document.createElement('span');
+      iconSpan.textContent = '💎';
+      iconRing.appendChild(iconSpan);
+      promoCard.appendChild(iconRing);
+
+      const contentBox = document.createElement('div');
+      contentBox.className = 'cpa-promo-content';
+
+      const titleElem = document.createElement('h3');
+      titleElem.className = 'cpa-promo-title';
+      titleElem.textContent = title; // strictly .textContent for XSS prevention
+
+      const descElem = document.createElement('p');
+      descElem.className = 'cpa-promo-desc';
+      descElem.textContent = desc; // strictly .textContent for XSS prevention
+
+      contentBox.appendChild(titleElem);
+      contentBox.appendChild(descElem);
+      promoCard.appendChild(contentBox);
+
+      const actionLink = document.createElement('a');
+      actionLink.className = 'btn-cpa-promo-action';
+      actionLink.href = safeTargetUrl; // strictly validated http:// or https:// protocol
+      actionLink.target = '_blank';
+      actionLink.rel = 'noopener noreferrer';
+      actionLink.id = `cpa_card_btn_${subBundle.id}`;
+
+      const sparkSpan = document.createElement('span');
+      sparkSpan.textContent = '✨';
+      actionLink.appendChild(sparkSpan);
+
+      const btnTextNode = document.createTextNode(` ${buttonText}`); // strictly text
+      actionLink.appendChild(btnTextNode);
+
+      actionLink.addEventListener('click', () => {
+        trackPaywallClick('cpa_click');
+      });
+
+      promoCard.appendChild(actionLink);
+      body.appendChild(promoCard);
+    }
+
+    // Master function to render a Sub-Bundle Card
+    function renderSubBundleCard(subBundle, index) {
+      const card = document.createElement('div');
+      card.className = 'subbundle-view-card';
+      card.id = `card_${subBundle.id}`;
+
+      const isCpa = subBundle.type === 'cpa' || subBundle.type === 'cpa_only';
+      // Option C does NOT show any photo/video counter badge
+      const countBadgeHtml = isCpa ? '' : `<span class="subbundle-count-pill">${formatMediaCount(subBundle)}</span>`;
+
+      let chipClass = 'chip-free';
+      let chipText = '🌸 View-Once';
+      if (subBundle.type === 'share_unlock') {
+        const localShares = getLocalShareCount(bundleId, subBundle.id);
+        const target = subBundle.shareTarget || 3;
+        const isUnlocked = subBundle.unlocked || localShares >= target;
+        chipClass = isUnlocked ? 'chip-unlocked' : 'chip-share';
+        chipText = isUnlocked ? '✅ Unlocked' : `🚀 ${target} Shares`;
+      } else if (isCpa) {
+        chipClass = 'chip-cpa';
+        chipText = '💎 VIP Offer';
+      }
+
+      card.innerHTML = `
+        <div class="subbundle-view-header">
+          <div class="subbundle-title-group">
+            <h3 class="subbundle-view-title"></h3>
+            ${countBadgeHtml}
+          </div>
+          <span class="subbundle-status-chip ${chipClass}"></span>
+        </div>
+        <div class="subbundle-view-body"></div>
+      `;
+
+      const titleElem = card.querySelector('.subbundle-view-title');
+      if (titleElem) {
+        titleElem.textContent = subBundle.title || `VIP Drop #${index + 1}`;
+      }
+      const chipElem = card.querySelector('.subbundle-status-chip');
+      if (chipElem) {
+        chipElem.textContent = chipText;
+      }
+
+      mediaFeed.appendChild(card);
+
+      if (subBundle.type === 'free_view_once') {
+        renderFreeViewOnceCard(subBundle, card);
+      } else if (subBundle.type === 'share_unlock') {
+        renderShareUnlockCard(subBundle, card);
+      } else if (isCpa) {
+        renderCpaOnlyCard(subBundle, card);
+      }
+    }
+
+    // =========================================================================
+    // VIRAL REFERRAL POLLING & AUTO-UNLOCK ENGINE
+    // =========================================================================
+    async function pollReferralProgress() {
+      if (!bundleId || !currentUserId) return;
+
+      try {
+        const res = await fetch(`${activeBackendUrl}/api/referral-status/${encodeURIComponent(bundleId)}/${encodeURIComponent(currentUserId)}`);
+        const data = await res.json();
+
+        if (!res.ok || !data.success) return;
+
+        const serverCount = data.count || 0;
+        currentReferralCount = serverCount;
+
+        // Update all share_unlock cards
+        const subBundles = globalBundleData?.subBundles || [];
+        for (const sb of subBundles) {
+          if (sb.type === 'share_unlock') {
+            const card = document.getElementById(`card_${sb.id}`);
+            if (!card) continue;
+
+            const target = sb.shareTarget || 3;
+            const localCount = getLocalShareCount(bundleId, sb.id);
+            const effectiveCount = Math.max(localCount, serverCount);
+
+            const progLabel = card.querySelector(`#prog_label_${sb.id}`);
+            const progFill = card.querySelector(`#prog_fill_${sb.id}`);
+            const remLabel = card.querySelector(`#rem_label_${sb.id}`);
+
+            if (progLabel) progLabel.innerHTML = `Shared: <strong id="prog_num_${sb.id}">${effectiveCount}</strong>/${target}`;
+            if (progFill) progFill.style.width = `${Math.min(100, Math.round((effectiveCount / target) * 100))}%`;
+            if (remLabel) {
+              const rem = Math.max(0, target - effectiveCount);
+              remLabel.textContent = rem > 0 ? `${rem} more share${rem > 1 ? 's' : ''} needed to unlock` : 'Target reached! Unlocking vault...';
+            }
+
+            // Check if card needs unlocking
+            if (effectiveCount >= target && !sb.unlocked) {
+              sb.unlocked = true;
+              const chip = card.querySelector('.subbundle-status-chip');
+              if (chip) {
+                chip.className = 'subbundle-status-chip chip-unlocked';
+                chip.textContent = '✅ Unlocked';
+              }
+              const countPill = card.querySelector('.subbundle-count-pill');
+              if (countPill) {
+                countPill.textContent = formatMediaCount(sb);
+              }
+              renderShareUnlockCard(sb, card);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Referral poll warning:', err);
+      }
+    }
+
+    // Main initialization & lifecycle
+    async function initViewBundle() {
+      if (!bundleId) {
+        statusCard.innerHTML = `
+          <div class="dummy-lock-icon">⚠️</div>
+          <div class="status-title">INVALID BUNDLE IDENTIFIER</div>
+          <div class="status-desc">No bundle token was found in the URL. Please verify your dispatch link.</div>
+        `;
+        return;
+      }
+
+      const clientFingerprint = generateClientFingerprint();
+
+      // Resolve backend API URL
+      let apiBase = BACKEND_URL;
+      if (!apiBase && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port !== '3000') {
+        apiBase = 'http://localhost:3000';
+      }
+      activeBackendUrl = apiBase;
+
+      try {
+        const response = await fetch(`${apiBase}/api/view-bundle/${encodeURIComponent(bundleId)}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            clientFingerprint,
+            ref: referrerId
+          })
+        });
+
+        // 403: Already Viewed
+        if (response.status === 403) {
+          showDummyLockedCard();
+          return;
+        }
+
+        // 404: Not Found
+        if (response.status === 404) {
+          statusCard.innerHTML = `
+            <div class="dummy-lock-icon">🌸</div>
+            <div class="status-title">DROP NOT FOUND</div>
+            <div class="status-desc">This media drop has either expired or never existed.</div>
+          `;
+          return;
+        }
+
+        const result = await response.json();
+        if (!response.ok || !result.success || !result.data) {
+          throw new Error(result.error || 'Failed to authenticate bundle view.');
+        }
+
+        currentUserId = result.userId;
+        currentReferralCount = result.referralCount || 0;
+        globalBundleData = result.data;
+
+        const subBundles = globalBundleData.subBundles || [];
+
+        // Dynamic Paywall Links with strict protocol validation
+        if (globalBundleData.cpaLink) {
+          btnCpaOffer.href = sanitizeSafeUrl(globalBundleData.cpaLink, 'https://example.com/cpa-offer');
+        }
+        if (globalBundleData.tgLink) {
+          btnTelegramVip.href = sanitizeSafeUrl(globalBundleData.tgLink, 'https://t.me/your_private_channel');
+        }
+
+        // Apply Influencer Branding (Name & Avatar)
+        const influencerName = globalBundleData.influencerName || 'Mia Rose ✨';
+        creatorNameDisplay.textContent = influencerName;
+        paywallSubtitle.textContent = `Unlock ${influencerName.replace(/[✨🌸💖]/g, '').trim()}'s full collection & private VIP content`;
+
+        if (globalBundleData.influencerAvatar) {
+          creatorAvatarImg.src = globalBundleData.influencerAvatar;
+          creatorAvatarImg.style.display = 'block';
+          creatorAvatarDefaultIcon.style.display = 'none';
+        }
+
+        // Hide status loader
+        statusCard.style.display = 'none';
+
+        // Clear and render each sub-bundle card
+        mediaFeed.innerHTML = '';
+        subBundles.forEach((sb, idx) => {
+          renderSubBundleCard(sb, idx);
+        });
+
+        // Check if any free_view_once subbundle is already expired
+        const hasExpiredSubBundle = subBundles.some(sb => sb.type === 'free_view_once' && sb.expired);
+        if (hasExpiredSubBundle) {
+          paywall.classList.add('active');
+          timerIcon.textContent = '🔒';
+          timerDigits.textContent = 'LOCKED';
+          timerPill.classList.add('expired');
+        }
+
+        // Start background referral status poller if any card requires sharing and hasn't unlocked
+        const hasShareGated = subBundles.some(sb => sb.type === 'share_unlock' && !sb.unlocked && getLocalShareCount(bundleId, sb.id) < (sb.shareTarget || 3));
+        if (hasShareGated && !referralPollInterval) {
+          referralPollInterval = setInterval(pollReferralProgress, 3500);
+        }
+
+      } catch (err) {
+        console.error('View error:', err);
+        statusCard.innerHTML = `
+          <div class="dummy-lock-icon">⚠️</div>
+          <div class="status-title">CONNECTION ERROR</div>
+          <div class="status-desc">${err.message || 'Unable to communicate with the verification server.'}</div>
+        `;
+      }
+    }
+
+    // 4. Paywall Click Tracking (CPA Offer & Telegram VIP)
+    function trackPaywallClick(eventType) {
+      if (!bundleId) return;
+      const payload = JSON.stringify({ event: eventType });
+      const targetUrl = `${activeBackendUrl}/api/track-event/${encodeURIComponent(bundleId)}`;
+
+      if (navigator.sendBeacon) {
+        try {
+          const blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
+          navigator.sendBeacon(targetUrl, blob);
+          return;
+        } catch (e) { }
+      }
+
+      fetch(targetUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true
+      }).catch(() => { });
+    }
+
+    btnCpaOffer.addEventListener('click', () => trackPaywallClick('cpa_click'));
+    btnTelegramVip.addEventListener('click', () => trackPaywallClick('tg_click'));
+
+    // 5. Anti-Bypass Security: Tab switch & background app switch auto-expire
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && isRevealed) {
+        triggerVanishAndLock();
+      }
+    });
+
+    // 6. Anti-Recording: Screen Shield on window blur
+    window.addEventListener('blur', () => {
+      if (isRevealed && !paywall.classList.contains('active')) {
+        document.body.classList.add('screen-shield-active');
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      document.body.classList.remove('screen-shield-active');
+    });
+
+    // Launch
+    window.addEventListener('DOMContentLoaded', initViewBundle);
+  </script>
+</body>
+
+</html>
