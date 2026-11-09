@@ -86,39 +86,25 @@ app.use(express.text({ type: ['text/plain', 'text/html'], limit: '2mb' }));
 // Serve frontend static files
 app.use(express.static(path.resolve(__dirname, '../frontend')));
 
-// 4. Redis Client Setup & Missing Credential Warning
+// 4. Redis Client Setup (Official @upstash/redis REST client)
 const redisUrl = (process.env.UPSTASH_REDIS_REST_URL || '').replace(/['"]/g, '').trim();
 const redisToken = (process.env.UPSTASH_REDIS_REST_TOKEN || '').replace(/['"]/g, '').trim();
 
-let redis = null;
-if (!redisUrl || !redisToken) {
-  console.warn('⚠️ WARNING: UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN is missing in environment variables!');
-} else {
-  redis = new Redis({
-    url: redisUrl,
-    token: redisToken,
-  });
-}
+const redis = new Redis({
+  url: redisUrl,
+  token: redisToken,
+});
 
-// 5. Lightweight Redis connectivity check on startup
-async function verifyRedisConnection() {
-  if (!redis) {
-    console.warn('⚠️ Redis client not initialized. Skipping connectivity test.');
-    return;
-  }
+// Test the connection asynchronously during startup
+(async () => {
   try {
-    await redis.set('test_ping', 'ok');
-    const result = await redis.get('test_ping');
-    await redis.del('test_ping');
-    if (result === 'ok') {
-      console.log('✅ Connected to Upstash Redis successfully. Verification test passed.');
-    } else {
-      console.warn('⚠️ Redis ping test returned unexpected value:', result);
-    }
+    await redis.set("test_ping", "ok");
+    const testVal = await redis.get("test_ping");
+    console.log("✅ Successfully connected to Upstash Redis REST! Test response:", testVal);
   } catch (err) {
-    console.error('❌ Failed to connect to Upstash Redis:', err.message);
+    console.error("❌ Upstash REST Connection error:", err.message);
   }
-}
+})();
 
 // 6. Create Multi-Bundle Project (Protected with Rate Limiting & Admin Passcode)
 app.post('/api/create-bundle', createBundleLimiter, requireAdminAuth, async (req, res) => {
@@ -511,9 +497,8 @@ app.get('/api/bundle-stats/:id', async (req, res) => {
 
 // 8. Start server
 const PORT = process.env.PORT || 3000;
-const server = app.listen(PORT, async () => {
+const server = app.listen(PORT, () => {
   console.log(`🚀 Server listening on port ${PORT}`);
-  await verifyRedisConnection();
 });
 
 module.exports = { app, server };
