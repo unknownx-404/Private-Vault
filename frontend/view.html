@@ -58,8 +58,12 @@
     }
 
     html {
-      height: 100%;
-      overscroll-behavior: none;
+      min-height: 100vh;
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
       -webkit-text-size-adjust: 100%;
     }
 
@@ -73,12 +77,15 @@
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
       min-height: 100dvh;
+      min-height: -webkit-fill-available;
       display: flex;
       flex-direction: column;
-      padding-bottom: calc(230px + env(safe-area-inset-bottom, 20px));
-      overscroll-behavior: none;
-      -webkit-overflow-scrolling: touch;
       overflow-x: hidden;
+      overscroll-behavior-y: none;
+      -webkit-overflow-scrolling: touch;
+      margin: 0;
+      padding: 0;
+      padding-bottom: calc(140px + env(safe-area-inset-bottom, 20px));
     }
 
     /* 1. Chic Influencer Profile Top Bar */
@@ -964,16 +971,20 @@
       padding-right: calc(1.1rem + env(safe-area-inset-right, 0px));
       padding-bottom: calc(20px + env(safe-area-inset-bottom, 16px));
       transform: translateY(115%);
-      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
+      pointer-events: none;
+      visibility: hidden;
     }
 
     #paywall.active,
     .paywall-overlay.active {
       transform: translateY(0);
+      pointer-events: auto;
+      visibility: visible;
     }
 
     .paywall-inner {
