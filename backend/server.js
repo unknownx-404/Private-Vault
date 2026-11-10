@@ -81,9 +81,9 @@ function requireAdminAuth(req, res, next) {
   next();
 }
 
-// 3. Body parser limits (50MB for multi-bundle media, images, and video clips)
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ limit: '50mb', extended: true }));
+// 3. Body parser limits (100MB for multi-bundle media, images, and video clips)
+app.use(express.json({ limit: '100mb' }));
+app.use(express.urlencoded({ limit: '100mb', extended: true }));
 app.use(express.text({ type: ['text/plain', 'text/html'], limit: '2mb' }));
 
 // Serve frontend static files
@@ -134,6 +134,47 @@ app.post('/api/create-bundle', createBundleLimiter, requireAdminAuth, async (req
       } else {
         return res.status(400).json({ error: 'At least one sub-bundle is required' });
       }
+    }
+
+    // 100MB File Size & Media Format Validation
+    const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100 MB per file
+    const MAX_TOTAL_SIZE = 100 * 1024 * 1024; // 100 MB total bundle limit
+    const ALLOWED_MIME_TYPES = [
+      'image/jpeg', 'image/jpg', 'image/png', 'image/webp',
+      'video/mp4', 'video/quicktime', 'video/x-matroska', 'video/webm'
+    ];
+    const ALLOWED_EXTENSIONS = /\.(jpe?g|png|webp|mp4|mov|mkv|webm)$/i;
+
+    let totalBundleBytes = 0;
+    for (const sb of subBundles) {
+      if (sb.type !== 'cpa' && sb.type !== 'cpa_only' && Array.isArray(sb.items)) {
+        for (const item of sb.items) {
+          const itemSize = parseInt(item.size, 10) || 0;
+          totalBundleBytes += itemSize;
+
+          if (itemSize > MAX_FILE_SIZE) {
+            return res.status(400).json({
+              error: `File "${item.name || 'unnamed'}" (${(itemSize / (1024 * 1024)).toFixed(1)} MB) exceeds the 100 MB maximum size limit.`
+            });
+          }
+
+          if (item.name && !ALLOWED_EXTENSIONS.test(item.name)) {
+            const mimeMatch = (item.data || '').match(/^data:([^;]+);base64,/);
+            const mime = mimeMatch ? mimeMatch[1].toLowerCase() : '';
+            if (!mime || !ALLOWED_MIME_TYPES.includes(mime)) {
+              return res.status(400).json({
+                error: `File "${item.name}" has an unsupported format. Allowed formats: MP4, MOV, MKV, WebM (video) or JPEG, PNG, WebP (image).`
+              });
+            }
+          }
+        }
+      }
+    }
+
+    if (totalBundleBytes > MAX_TOTAL_SIZE) {
+      return res.status(400).json({
+        error: `Total bundle size (${(totalBundleBytes / (1024 * 1024)).toFixed(1)} MB) exceeds the 100 MB limit.`
+      });
     }
 
     // Ensure all sub-bundles have valid IDs and sanitized fields

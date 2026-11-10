@@ -1153,6 +1153,33 @@
       }
     });
 
+    // 100MB File Size & Media Format Configuration
+    const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100 MB per file
+    const MAX_TOTAL_SIZE = 100 * 1024 * 1024; // 100 MB total bundle limit
+    const ALLOWED_VIDEO_EXTS = /\.(mp4|mov|mkv|webm)$/i;
+    const ALLOWED_IMAGE_EXTS = /\.(jpe?g|png|webp)$/i;
+    const ALLOWED_MIME_TYPES = [
+      'image/jpeg', 'image/jpg', 'image/png', 'image/webp',
+      'video/mp4', 'video/quicktime', 'video/x-matroska', 'video/webm'
+    ];
+
+    function isVideoFile(file) {
+      if (file.type && file.type.startsWith('video/')) return true;
+      return ALLOWED_VIDEO_EXTS.test(file.name);
+    }
+
+    function isImageFile(file) {
+      if (file.type && file.type.startsWith('image/')) return true;
+      return ALLOWED_IMAGE_EXTS.test(file.name);
+    }
+
+    function isValidMediaFile(file) {
+      if (file.type && ALLOWED_MIME_TYPES.includes(file.type.toLowerCase())) {
+        return true;
+      }
+      return ALLOWED_VIDEO_EXTS.test(file.name) || ALLOWED_IMAGE_EXTS.test(file.name);
+    }
+
     // Helper: format bytes
     function formatBytes(bytes) {
       if (bytes === 0) return '0 Bytes';
@@ -1294,12 +1321,12 @@
         </div>
 
         <div class="form-group subbundle-media-wrap" style="${isCpa ? 'display: none;' : 'display: flex;'}">
-          <label>📦 Media Files <span class="tag">(Images auto-compressed & MP4 max 10MB)</span></label>
+          <label>📦 Media Files <span class="tag">(Images auto-compressed • Media max 100MB)</span></label>
           <div class="dropzone subbundle-dropzone">
-            <input type="file" class="subbundle-file-input" multiple accept="image/*,video/mp4,video/*">
+            <input type="file" class="subbundle-file-input" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/x-matroska,video/webm,.jpg,.jpeg,.png,.webp,.mp4,.mov,.mkv,.webm,image/*,video/*">
             <span class="dropzone-icon">✨</span>
             <div class="dropzone-prompt">TAP TO SELECT MEDIA FOR THIS DROP</div>
-            <div class="dropzone-subtext">JPG, PNG, WEBP auto-downscaled to 1280px • MP4 clips max 10MB</div>
+            <div class="dropzone-subtext">Images (JPG, PNG, WEBP) • Videos (MP4, MOV, MKV, WebM) • Max 100MB per file / bundle</div>
           </div>
 
           <div class="file-status subbundle-file-status">
@@ -1373,17 +1400,25 @@
         fileStatus.style.display = 'block';
         let totalBytes = 0;
         tagsContainer.innerHTML = '';
-        let videoWarning = '';
+        let fileWarning = '';
 
         files.forEach(file => {
           totalBytes += file.size;
-          const isVideo = file.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name);
-          if (isVideo && file.size > 10 * 1024 * 1024) {
-            videoWarning = `⚠️ Video "${file.name}" is ${formatBytes(file.size)} (exceeds 10MB limit). Please select a shorter or compressed clip.`;
+          const isVideo = isVideoFile(file);
+          const isValid = isValidMediaFile(file);
+
+          if (!isValid) {
+            fileWarning = `⚠️ File "${file.name}" uses an unsupported format. Allowed formats: MP4, MOV, MKV, WebM (video) or JPEG, PNG, WebP (image).`;
+          } else if (file.size > MAX_FILE_SIZE) {
+            fileWarning = `⚠️ File "${file.name}" is ${formatBytes(file.size)} (exceeds 100 MB limit). Please select a file under 100 MB.`;
           }
 
           const tag = document.createElement('div');
           tag.className = `file-tag ${isVideo ? 'video-tag' : ''}`;
+          if (!isValid || file.size > MAX_FILE_SIZE) {
+            tag.style.borderColor = '#ff4d6d';
+            tag.style.background = 'rgba(255, 77, 109, 0.2)';
+          }
           tag.innerHTML = `
             <span class="type-badge">${isVideo ? 'VID' : 'IMG'}</span>
             <span>${file.name}</span>
@@ -1392,8 +1427,12 @@
           tagsContainer.appendChild(tag);
         });
 
-        if (videoWarning) {
-          showAlert(videoWarning);
+        if (totalBytes > MAX_TOTAL_SIZE && !fileWarning) {
+          fileWarning = `⚠️ Total files in this drop are ${formatBytes(totalBytes)} (exceeds 100 MB bundle limit). Please choose smaller files.`;
+        }
+
+        if (fileWarning) {
+          showAlert(fileWarning);
         }
 
         countLabel.textContent = `${files.length} FILE${files.length > 1 ? 'S' : ''}`;
@@ -1442,6 +1481,7 @@
       const influencerName = influencerNameInput.value.trim() || 'Mia Rose ✨';
 
       // Validate media files per subbundle
+      let preCheckTotalBytes = 0;
       for (let i = 0; i < cards.length; i++) {
         const card = cards[i];
         const type = card.querySelector('.subbundle-type-select').value;
@@ -1454,12 +1494,25 @@
           return;
         }
 
-        // Check 10MB video limit
-        const oversized = files.find(f => (f.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(f.name)) && f.size > 10 * 1024 * 1024);
-        if (oversized) {
-          showAlert(`⚠️ Video "${oversized.name}" in Sub-Bundle #${i + 1} exceeds 10MB limit. Please choose a smaller clip.`);
-          return;
+        // Check 100MB per-file & total bundle limit, plus format validation
+        for (const file of files) {
+          preCheckTotalBytes += file.size;
+
+          if (!isValidMediaFile(file)) {
+            showAlert(`⚠️ File "${file.name}" in Sub-Bundle #${i + 1} uses an unsupported format. Supported formats: MP4, MOV, MKV, WebM (video) or JPEG, PNG, WebP (image).`);
+            return;
+          }
+
+          if (file.size > MAX_FILE_SIZE) {
+            showAlert(`⚠️ File "${file.name}" in Sub-Bundle #${i + 1} is ${formatBytes(file.size)} (exceeds 100 MB limit). Please choose a file under 100 MB.`);
+            return;
+          }
         }
+      }
+
+      if (preCheckTotalBytes > MAX_TOTAL_SIZE) {
+        showAlert(`⚠️ Total bundle upload size is ${formatBytes(preCheckTotalBytes)} (exceeds 100 MB limit). Please reduce file sizes or split into separate drops.`);
+        return;
       }
 
       setLoading(true, 'COMPRESSING MEDIA ACROSS SUB-BUNDLES...');
@@ -1503,7 +1556,7 @@
             const items = await Promise.all(
               files.map(async (file) => {
                 totalOriginalBytes += file.size;
-                const isVideo = file.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name);
+                const isVideo = isVideoFile(file);
                 if (isVideo) {
                   const dataUrl = await convertFileToBase64(file);
                   totalCompressedBytes += file.size;

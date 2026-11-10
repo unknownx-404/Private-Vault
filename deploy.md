@@ -103,7 +103,7 @@ const BACKEND_URL = 'https://media-bundle-backend.onrender.com'; // <-- REPLACE 
 ### 3. Dynamic Paywall Links & Live Drop Analytics
 You no longer need to edit URLs manually in code:
 - **Dynamic Links:** Enter your **CPA Offer Link** and **Telegram VIP Channel Link** directly inside the Admin Portal when creating a drop. Each bundle securely stores its own links in Redis and dynamically applies them to the paywall buttons in `view.html`.
-- **Client-Side Compression:** Images are automatically downscaled to 1280px at 0.72 JPEG quality via HTML5 Canvas before uploading, reducing file sizes by up to 80-90% and ensuring instant mobile loads. Videos have an automated 10MB safety check.
+- **Client-Side Compression:** Images (JPEG, PNG, WebP) are automatically downscaled to 1280px at 0.72 JPEG quality via HTML5 Canvas before uploading, reducing file sizes by up to 80-90% and ensuring instant mobile loads. Media files (videos and images) have an automated 100MB limit check. Supports standard video formats (MP4, MOV, MKV, WebM) and image formats (JPEG, PNG, WebP).
 - **Real-Time Analytics:** Track drop performance (unique views, CPA clicks, Telegram clicks, and conversion rate %) directly from the **Live Drop Analytics** card in `admin.html` or via `GET /api/bundle-stats/:id`.
 
 ### 4. Commit and Push
@@ -171,5 +171,11 @@ The included [`frontend/vercel.json`](frontend/vercel.json) handles clean static
 > **Render Free Tier Cold Starts:** Free instances on Render spin down after 15 minutes of inactivity. The first request after a sleep period can take ~30–50 seconds to boot up. For live high-converting marketing funnels, upgrade the Web Service to Render's **Starter** tier ($7/mo) to keep it awake 24/7.
 
 > [!TIP]
-> **Payload Size Consideration:** `backend/server.js` is configured with a `15mb` body limit. If you plan to allow creators to upload larger high-resolution video bundles (~50–100MB), update `express.json({ limit: '100mb' })` in `backend/server.js`.
+> **Payload Size & Reverse Proxy Configuration:** `backend/server.js` is configured with a `100mb` body limit (`express.json({ limit: '100mb' })` and `express.urlencoded({ limit: '100mb', extended: true })`).
+> - **Render / Railway / Direct Node:** No additional configuration is required; the 100MB body limit is active out-of-the-box.
+> - **Nginx Reverse Proxy:** If deploying behind Nginx, ensure `client_max_body_size 100M;` is configured inside your `server` or `location` block in `nginx.conf`:
+>   ```nginx
+>   client_max_body_size 100M;
+>   ```
+> - **Vercel Frontend:** The frontend is statically hosted on Vercel; media bundles are uploaded directly to your Render backend API, bypassing Vercel's serverless function payload limit.
 
