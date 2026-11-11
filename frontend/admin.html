@@ -1,700 +1,1055 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>VIP Media Forge // Creator Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Private Vault // Admin Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet">
+
   <style>
     :root {
-      --bg-dark: #120914;
-      --card-bg: rgba(26, 15, 29, 0.88);
-      --card-border: rgba(255, 133, 162, 0.22);
-      --pastel-pink: #ff85a2;
-      --pastel-pink-glow: rgba(255, 133, 162, 0.35);
-      --rose-gold: #f7a8b8;
-      --blush-accent: #ff6b8b;
-      --text-main: #fff5f7;
-      --text-muted: #a992aa;
-      --input-bg: rgba(16, 9, 18, 0.85);
-      --pill-gradient: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+      --bg-base: #0b0c10;
+      --bg-sidebar: #0e0f14;
+      --bg-card: #14151a;
+      --bg-card-hover: #181920;
+      --bg-input: #0f1015;
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-focus: rgba(59, 130, 246, 0.5);
+      --text-main: #ffffff;
+      --text-muted: #8b8f9e;
+      --text-dim: #5c6070;
+      --accent-blue: #3b82f6;
+      --accent-blue-glow: rgba(59, 130, 246, 0.25);
+      --accent-green: #10b981;
+      --accent-green-glow: rgba(16, 185, 129, 0.25);
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --radius-card: 20px;
+      --radius-pill: 9999px;
+      --transition-smooth: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
     }
 
-    html {
-      overflow-x: hidden;
-      overflow-y: scroll;
-      scroll-behavior: smooth;
-      height: 100%;
-      -webkit-text-size-adjust: 100%;
-    }
-
+    html,
     body {
-      background-color: var(--bg-dark);
-      background-image: 
-        radial-gradient(circle at 15% 10%, rgba(255, 133, 162, 0.12) 0%, transparent 50%),
-        radial-gradient(circle at 85% 90%, rgba(247, 168, 184, 0.10) 0%, transparent 50%),
-        radial-gradient(circle at 50% 50%, rgba(255, 107, 139, 0.05) 0%, transparent 60%);
+      background-color: var(--bg-base);
       color: var(--text-main);
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      min-height: 100%;
-      height: auto;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      height: 100%;
+      min-height: 100vh;
       overflow-x: hidden;
-      overflow-y: visible !important;
-      -webkit-overflow-scrolling: touch;
+      overflow-y: auto;
+      scroll-behavior: smooth;
+    }
+
+    /* =========================================================================
+       1. FULL-SCREEN AUTHENTICATION GATE
+       ========================================================================= */
+    #authGate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 30%, #161822 0%, #0b0c10 80%);
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
-      padding-top: calc(1.2rem + env(safe-area-inset-top, 0px));
-      padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
-      padding-left: calc(0.85rem + env(safe-area-inset-left, 0px));
-      padding-right: calc(0.85rem + env(safe-area-inset-right, 0px));
-      margin: 0;
+      justify-content: center;
+      padding: 1.5rem;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
     }
 
-    .container {
+    #authGate.unlocked {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: 2.75rem 2.25rem;
+      max-width: 440px;
       width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(59, 130, 246, 0.08);
       position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    /* Chic Influencer Glass Card */
-    .chic-card {
-      background: var(--card-bg);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid var(--card-border);
-      border-radius: 28px;
-      position: relative;
-      padding: 1.85rem 1.35rem;
-      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.65), 0 0 35px rgba(255, 133, 162, 0.12);
       overflow: hidden;
     }
 
-    .chic-card::before {
+    .auth-card::before {
       content: '';
       position: absolute;
       top: 0;
       left: 0;
-      width: 100%;
-      height: 3px;
-      background: linear-gradient(90deg, #ff758c, #f7a8b8, #ff7eb3);
-      box-shadow: 0 0 12px var(--pastel-pink);
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
     }
 
-    /* Header */
-    .header {
-      margin-bottom: 1.5rem;
-      text-align: center;
-    }
-
-    .header-badge {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--pastel-pink);
-      background: rgba(255, 133, 162, 0.12);
-      border: 1px solid rgba(255, 133, 162, 0.3);
-      padding: 0.25rem 0.75rem;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-bottom: 0.6rem;
-      border-radius: 50px;
-    }
-
-    .title {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.85rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-    }
-
-    .title span {
-      background: linear-gradient(135deg, #ff85a2, #f7a8b8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .subtitle {
-      color: var(--text-muted);
-      font-size: 0.88rem;
-      font-weight: 500;
-      margin-top: 0.3rem;
-    }
-
-    /* Influencer Profile Customization Section */
-    .influencer-profile-box {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      background: rgba(20, 11, 23, 0.75);
-      border: 1px solid rgba(255, 133, 162, 0.2);
-      padding: 0.9rem 1rem;
+    .auth-icon-wrap {
+      width: 64px;
+      height: 64px;
       border-radius: 18px;
-      margin-bottom: 1.25rem;
-    }
-
-    .avatar-picker-wrap {
-      position: relative;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .avatar-preview-ring {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      padding: 2px;
-      background: linear-gradient(135deg, #ff758c, #ffb199);
-      box-shadow: 0 0 16px rgba(255, 133, 162, 0.35);
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      color: var(--accent-blue);
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
+      margin: 0 auto 1.5rem;
+      font-size: 1.8rem;
+      box-shadow: 0 0 25px var(--accent-blue-glow);
     }
 
-    .avatar-preview-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      background: #251428;
-      overflow: hidden;
+    .auth-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 2rem;
+    }
+
+    .auth-form {
       display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
+      gap: 1.1rem;
     }
 
-    .avatar-preview-img {
+    .auth-input {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-    }
-
-    .avatar-placeholder-emoji {
-      font-size: 1.5rem;
-    }
-
-    .avatar-cam-badge {
-      position: absolute;
-      bottom: -2px;
-      right: -2px;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #ff758c;
+      height: 52px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 0 1.25rem;
       color: #fff;
-      font-size: 0.65rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 4px;
+      text-align: center;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    .auth-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px var(--accent-blue-glow);
+    }
+
+    .btn-auth-unlock {
+      width: 100%;
+      height: 52px;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      box-shadow: 0 8px 25px rgba(59, 130, 246, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      gap: 0.5rem;
     }
 
-    .avatar-file-hidden {
+    .btn-auth-unlock:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(59, 130, 246, 0.45);
+    }
+
+    .btn-auth-unlock:active {
+      transform: translateY(0);
+    }
+
+    .auth-error {
+      color: var(--accent-rose);
+      font-size: 0.82rem;
+      font-weight: 600;
+      min-height: 1.2rem;
+      margin-top: 0.2rem;
       display: none;
     }
 
-    .influencer-name-group {
+    /* =========================================================================
+       2. PC DASHBOARD WORKSPACE (BENTO GRID UI)
+       ========================================================================= */
+    #dashboardApp {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      background: var(--bg-base);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #dashboardApp.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Left Icon Sidebar */
+    .app-sidebar {
+      width: 80px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.75rem 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 100;
+    }
+
+    .sidebar-brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(16, 185, 129, 0.2));
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+      cursor: pointer;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    .sidebar-nav-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.25rem;
+      transition: var(--transition-smooth);
+      position: relative;
+    }
+
+    .sidebar-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      border-color: var(--border-subtle);
+    }
+
+    .sidebar-nav-btn.active {
+      background: var(--bg-card);
+      color: var(--accent-blue);
+      border-color: rgba(59, 130, 246, 0.35);
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.2);
+    }
+
+    .sidebar-nav-btn::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      left: calc(100% + 12px);
+      top: 50%;
+      transform: translateY(-50%) scale(0.95);
+      background: #1c1e26;
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.15s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+      z-index: 200;
+    }
+
+    .sidebar-nav-btn:hover::after {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+
+    .sidebar-logout-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.15rem;
+      transition: var(--transition-smooth);
+    }
+
+    .sidebar-logout-btn:hover {
+      color: var(--accent-rose);
+      background: rgba(244, 63, 94, 0.1);
+      border-color: rgba(244, 63, 94, 0.25);
+    }
+
+    /* Main Dashboard Area */
+    .app-main {
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 0.3rem;
+      min-width: 0;
+      background: var(--bg-base);
     }
 
-    .influencer-name-group label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--pastel-pink);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .influencer-name-group input {
-      background: rgba(12, 6, 14, 0.85);
-      border: 1px solid rgba(255, 133, 162, 0.25);
-      border-radius: 10px;
-      color: #fff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 15px;
-      font-weight: 600;
-      padding: 0.5rem 0.75rem;
-      outline: none;
-      transition: border-color 0.2s ease;
-    }
-
-    .influencer-name-group input:focus {
-      border-color: var(--pastel-pink);
-      box-shadow: 0 0 10px var(--pastel-pink-glow);
-    }
-
-    /* Form Layout */
-    .form-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 1.1rem;
-      margin-bottom: 1.35rem;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-    }
-
-    label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--rose-gold);
-      letter-spacing: 0.5px;
+    /* Top Navigation Header Bar */
+    .app-header {
+      height: 76px;
+      padding: 0 2.25rem;
       display: flex;
       align-items: center;
-      gap: 0.35rem;
-    }
-
-    label .tag {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      font-weight: 400;
-    }
-
-    input[type="text"],
-    input[type="number"],
-    input[type="url"],
-    input[type="password"],
-    textarea {
-      background: var(--input-bg);
-      border: 1px solid rgba(255, 133, 162, 0.25);
-      border-radius: 12px;
-      color: #fff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 16px; /* Prevents mobile Safari auto-zoom */
-      min-height: 48px;
-      padding: 0.75rem 0.95rem;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-      width: 100%;
-      resize: vertical;
-    }
-
-    input[type="text"]:focus,
-    input[type="number"]:focus,
-    input[type="url"]:focus,
-    input[type="password"]:focus,
-    textarea:focus {
-      border-color: var(--pastel-pink);
-      box-shadow: 0 0 12px var(--pastel-pink-glow);
-    }
-
-    /* Custom Mobile Media Dropzone */
-    .dropzone {
-      border: 2px dashed rgba(255, 133, 162, 0.35);
-      background: rgba(255, 133, 162, 0.03);
-      border-radius: 18px;
-      padding: 1.6rem 1rem;
-      text-align: center;
-      cursor: pointer;
-      position: relative;
-      transition: all 0.2s ease;
-      touch-action: manipulation;
-    }
-
-    .dropzone:active, .dropzone.dragover {
-      border-color: var(--pastel-pink);
-      background: rgba(255, 133, 162, 0.08);
-      box-shadow: 0 0 20px rgba(255, 133, 162, 0.25);
-    }
-
-    .dropzone input[type="file"] {
-      position: absolute;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(14, 15, 20, 0.65);
+      backdrop-filter: blur(20px);
+      position: sticky;
       top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      cursor: pointer;
+      z-index: 90;
     }
 
-    .dropzone-icon {
-      font-size: 2rem;
-      margin-bottom: 0.4rem;
-      display: block;
-    }
-
-    .dropzone-prompt {
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: #fff;
-      letter-spacing: 0.3px;
-    }
-
-    .dropzone-subtext {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 0.25rem;
-    }
-
-    /* Selected files summary */
-    .file-status {
-      margin-top: 0.75rem;
-      display: none;
-      background: rgba(18, 9, 21, 0.9);
-      border: 1px solid rgba(255, 133, 162, 0.2);
-      padding: 0.75rem 0.9rem;
-      border-radius: 12px;
-    }
-
-    .file-status-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .file-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-      margin-top: 0.55rem;
-      max-height: 110px;
-      overflow-y: auto;
-    }
-
-    .file-tag {
-      font-size: 0.74rem;
-      padding: 0.25rem 0.55rem;
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 50px;
-      border: 1px solid rgba(255, 133, 162, 0.3);
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    .file-tag.video-tag {
-      border-color: rgba(247, 168, 184, 0.6);
-      background: rgba(247, 168, 184, 0.1);
-    }
-
-    .file-tag .type-badge {
-      font-size: 0.65rem;
-      padding: 0.1rem 0.3rem;
-      border-radius: 50px;
-      font-weight: 700;
-      background: rgba(255, 133, 162, 0.25);
-      color: var(--pastel-pink);
-    }
-
-    /* Sub-Bundles Builder Architecture */
-    .subbundles-section {
+    .header-greeting {
       display: flex;
       flex-direction: column;
-      gap: 1.1rem;
-      margin-top: 0.5rem;
-      margin-bottom: 0.5rem;
+      gap: 0.15rem;
     }
 
-    .subbundles-header {
+    .header-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .header-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header-date-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-pill);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+    }
+
+    .domain-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.45rem 0.95rem;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #34d399;
+      text-decoration: none;
+      transition: var(--transition-smooth);
+    }
+
+    .domain-live-pill:hover {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      animation: pulseGreen 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseGreen {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .admin-profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.35rem 0.75rem 0.35rem 0.35rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+    }
+
+    .admin-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .admin-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* Bento Container Layout */
+    .bento-workspace {
+      padding: 2.25rem;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    /* Top Stats Row */
+    .stats-bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 1.35rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition-smooth);
+    }
+
+    .stat-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .stat-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid rgba(255, 133, 162, 0.2);
-      padding-bottom: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
-    .subbundles-title {
-      font-size: 0.85rem;
+    .stat-icon {
+      font-size: 1.1rem;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
       font-weight: 800;
-      color: var(--pastel-pink);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: -0.02em;
+      color: #ffffff;
       display: flex;
-      align-items: center;
+      align-items: baseline;
       gap: 0.4rem;
     }
 
-    .subbundle-card {
-      background: rgba(18, 9, 22, 0.9);
-      border: 1px solid rgba(255, 133, 162, 0.25);
-      border-radius: 20px;
-      padding: 1.25rem 1rem;
+    .stat-subtext {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-pill);
+    }
+
+    .stat-badge.blue {
+      background: rgba(59, 130, 246, 0.12);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .stat-badge.green {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    /* Main Multi-Column Bento Grid Workspace */
+    .main-bento-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .bento-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 1.85rem;
       display: flex;
       flex-direction: column;
-      gap: 0.95rem;
+      gap: 1.5rem;
       position: relative;
-      transition: all 0.25s ease;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-      width: 100%;
-      box-sizing: border-box;
-      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     }
 
-    .subbundle-card:hover {
-      border-color: rgba(255, 133, 162, 0.45);
-      box-shadow: 0 8px 28px rgba(255, 133, 162, 0.12);
+    .bento-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 1.15rem;
     }
 
-    .subbundle-top-row {
+    .bento-card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .bento-card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+    }
+
+    .bento-card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .bento-card-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    /* Form Fields & Controls */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #e2e8f0;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    .subbundle-badge-group {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
+    .form-label-hint {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
     }
 
-    .subbundle-num-badge {
-      background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    .form-input,
+    .form-select {
+      width: 100%;
+      height: 46px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0 1rem;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: var(--transition-smooth);
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px var(--accent-blue-glow);
+    }
+
+    .form-select option {
+      background: #14151a;
       color: #fff;
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 0.2rem 0.55rem;
-      border-radius: 50px;
-      letter-spacing: 0.5px;
-      box-shadow: 0 0 10px rgba(255, 117, 140, 0.4);
     }
 
-    .subbundle-type-pill {
-      background: rgba(255, 133, 162, 0.15);
-      border: 1px solid rgba(255, 133, 162, 0.3);
-      color: var(--rose-gold);
+    /* Drag and Drop Upload Zone */
+    .upload-zone {
+      border: 2px dashed rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 2.2rem 1.5rem;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.01);
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      position: relative;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      border-color: var(--accent-blue);
+      background: rgba(59, 130, 246, 0.04);
+      box-shadow: 0 0 25px var(--accent-blue-glow);
+    }
+
+    .upload-icon {
+      font-size: 2.2rem;
+      color: var(--accent-blue);
+      filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.3));
+    }
+
+    .upload-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .upload-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      max-width: 380px;
+      line-height: 1.4;
+    }
+
+    .format-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      justify-content: center;
+      margin-top: 0.4rem;
+    }
+
+    .format-chip {
       font-size: 0.68rem;
       font-weight: 700;
-      padding: 0.2rem 0.55rem;
-      border-radius: 50px;
-    }
-
-    .btn-remove-subbundle {
-      background: rgba(255, 77, 109, 0.15);
-      border: 1px solid rgba(255, 77, 109, 0.35);
-      color: #ff4d6d;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 0.75rem;
-      font-weight: 800;
-      transition: all 0.2s ease;
-    }
-
-    .btn-remove-subbundle:hover {
-      background: rgba(255, 77, 109, 0.35);
-      transform: scale(1.08);
-    }
-
-    .btn-remove-subbundle:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-      pointer-events: none;
-    }
-
-    select.subbundle-select {
-      background: var(--input-bg);
-      border: 1px solid rgba(255, 133, 162, 0.25);
-      border-radius: 12px;
-      color: #fff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 15px;
-      min-height: 48px;
-      height: 48px;
-      padding: 0 0.85rem;
-      outline: none;
-      width: 100%;
-      cursor: pointer;
-      transition: border-color 0.2s ease;
-    }
-
-    select.subbundle-select:focus {
-      border-color: var(--pastel-pink);
-      box-shadow: 0 0 12px var(--pastel-pink-glow);
-    }
-
-    select.subbundle-select option {
-      background: #1a0f1d;
-      color: #fff;
-    }
-
-    /* Option C Customization Container & Input Styling */
-    .subbundle-cpa-fields {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      width: 100%;
-      box-sizing: border-box;
-    }
-
-    .cpa-field-group {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      box-sizing: border-box;
-    }
-
-    .cpa-field-group label {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 0.88rem;
-      color: #f7a8b8;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-    }
-
-    .cpa-field-group input,
-    .cpa-field-group textarea {
-      width: 100%;
-      max-width: 100%;
-      box-sizing: border-box;
-      padding: 12px 14px;
+      color: #94a3b8;
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 133, 162, 0.3);
-      border-radius: 12px;
-      color: #fff;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      border: 1px solid var(--border-subtle);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
     }
 
-    .cpa-field-group input:focus,
-    .cpa-field-group textarea:focus {
-      border-color: var(--pastel-pink);
-      box-shadow: 0 0 12px rgba(255, 133, 162, 0.35);
-      background: rgba(255, 255, 255, 0.08);
+    /* File Previews List */
+    .file-preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: -0.25rem;
     }
 
-    .cpa-field-group textarea.subbundle-cpa-desc-input {
-      resize: vertical;
-      min-height: 80px;
-      width: 100%;
-      line-height: 1.5;
-    }
-
-    .btn-add-subbundle {
-      width: 100%;
-      min-height: 48px;
-      background: rgba(255, 133, 162, 0.08);
-      border: 1.5px dashed rgba(255, 133, 162, 0.4);
-      border-radius: 18px;
-      color: var(--pastel-pink);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.88rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
+    .file-item {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      touch-action: manipulation;
-    }
-
-    .btn-add-subbundle:hover, .btn-add-subbundle:active {
-      background: rgba(255, 133, 162, 0.16);
-      border-color: var(--pastel-pink);
-      box-shadow: 0 0 18px rgba(255, 133, 162, 0.25);
-      transform: scale(0.99);
-    }
-
-    /* Submit Button (Pill Shaped: border-radius: 50px) */
-    .btn-submit {
-      width: 100%;
-      min-height: 52px;
-      height: 52px;
-      background: var(--pill-gradient);
-      border: none;
-      color: #ffffff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      border-radius: 50px;
-      cursor: pointer;
-      text-transform: uppercase;
-      box-shadow: 0 8px 25px rgba(255, 117, 140, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      touch-action: manipulation;
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .btn-submit:active:not(:disabled) {
-      transform: scale(0.96);
-      box-shadow: 0 4px 15px rgba(255, 117, 140, 0.3);
-    }
-
-    .btn-submit:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-      filter: grayscale(0.4);
-    }
-
-    /* Spinner */
-    .spinner {
-      display: none;
-      width: 20px;
-      height: 20px;
-      border: 3px solid rgba(255, 255, 255, 0.3);
-      border-top-color: #ffffff;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Alert / Error box */
-    .alert {
-      display: none;
-      margin-top: 1rem;
-      padding: 0.85rem 1rem;
+      justify-content: space-between;
+      padding: 0.65rem 0.95rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
       border-radius: 12px;
       font-size: 0.82rem;
-      background: rgba(255, 0, 85, 0.12);
-      border: 1px solid rgba(255, 0, 85, 0.4);
-      color: #ff85a2;
-      line-height: 1.45;
     }
 
-    /* Result Box (Frosted Glass) */
+    .file-item-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .file-item-icon {
+      font-size: 1.25rem;
+    }
+
+    .file-item-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 260px;
+    }
+
+    .file-item-size {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .btn-remove-file {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0.2rem;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-remove-file:hover {
+      color: var(--accent-rose);
+    }
+
+    /* Primary Actions */
+    .btn-primary {
+      width: 100%;
+      height: 52px;
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      box-shadow: 0 8px 25px rgba(59, 130, 246, 0.35);
+      transition: var(--transition-smooth);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 12px 30px rgba(59, 130, 246, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-success:hover {
+      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.5);
+    }
+
+    /* Bundle Generated Output Card */
     .result-box {
+      background: rgba(16, 185, 129, 0.05);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 16px;
+      padding: 1.4rem;
       display: none;
-      margin-top: 1.35rem;
-      background: rgba(26, 15, 29, 0.95);
-      border: 1px solid var(--pastel-pink);
-      border-radius: 20px;
-      padding: 1.25rem 1.1rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 25px rgba(255, 133, 162, 0.25);
+      flex-direction: column;
+      gap: 1rem;
       animation: fadeIn 0.35s ease;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #34d399;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .result-input-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .result-link-input {
+      flex: 1;
+      height: 44px;
+      background: var(--bg-input);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 10px;
+      padding: 0 0.9rem;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .btn-copy {
+      height: 44px;
+      padding: 0 1.25rem;
+      background: #10b981;
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-copy:hover {
+      background: #059669;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .btn-action-outline {
+      flex: 1;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-action-outline:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* =========================================================================
+       3. GLOBAL GEO-CPA MANAGER STYLES
+       ========================================================================= */
+    .cpa-rules-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .add-rule-panel {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .add-rule-row {
+      display: grid;
+      grid-template-columns: 140px 1fr auto;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .custom-iso-input {
+      display: none;
+      text-transform: uppercase;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .btn-add-rule {
+      height: 46px;
+      padding: 0 1.2rem;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #60a5fa;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-add-rule:hover {
+      background: rgba(59, 130, 246, 0.25);
+      border-color: var(--accent-blue);
+    }
+
+    .rules-list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .rule-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      transition: var(--transition-smooth);
+    }
+
+    .rule-item-row:hover {
+      background: rgba(255, 255, 255, 0.045);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .rule-country-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .rule-link-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin: 0 0.85rem;
+      flex: 1;
+    }
+
+    .btn-delete-rule {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 0.2rem 0.4rem;
+      border-radius: 6px;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-delete-rule:hover {
+      color: var(--accent-rose);
+      background: rgba(244, 63, 94, 0.1);
+    }
+
+    .empty-rules-placeholder {
+      padding: 2rem 1rem;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.84rem;
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+    }
+
+    /* Toast Notification */
+    .toast-pill {
+      position: fixed;
+      bottom: 2rem;
+      right: 2.5rem;
+      z-index: 10000;
+      background: #1e293b;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #fff;
+      padding: 0.85rem 1.4rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(59, 130, 246, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(20px);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast-pill.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .toast-pill.success {
+      border-color: rgba(16, 185, 129, 0.4);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(16, 185, 129, 0.25);
     }
 
     @keyframes fadeIn {
@@ -702,1039 +1057,817 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .result-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.75rem;
-    }
-
-    .result-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--pastel-pink);
-      letter-spacing: 0.5px;
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    .bundle-id-pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      background: rgba(255, 133, 162, 0.15);
-      border: 1px solid rgba(255, 133, 162, 0.4);
-      color: var(--pastel-pink);
-      padding: 0.2rem 0.6rem;
-      border-radius: 50px;
-    }
-
-    .result-input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.7rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .result-url-input {
-      background: rgba(12, 6, 14, 0.9);
-      border: 1px solid rgba(255, 133, 162, 0.3);
-      color: #fff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.85rem;
-      padding: 0.75rem 0.85rem;
-      border-radius: 12px;
-      outline: none;
-      width: 100%;
-    }
-
-    .btn-copy {
-      min-height: 48px;
-      height: 48px;
-      background: var(--pill-gradient);
-      border: none;
-      color: #ffffff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.92rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      border-radius: 50px;
-      cursor: pointer;
-      box-shadow: 0 4px 18px rgba(255, 117, 140, 0.35);
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-      touch-action: manipulation;
-    }
-
-    .btn-copy:active {
-      transform: scale(0.96);
-    }
-
-    .result-meta {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-
-    .warning-note {
-      color: var(--rose-gold);
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
-    }
-
-    /* 3. Live Analytics Widget Card */
-    .stats-widget-card {
-      background: var(--card-bg);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid var(--card-border);
-      border-radius: 28px;
-      padding: 1.6rem 1.35rem;
-      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.65), 0 0 25px rgba(255, 133, 162, 0.1);
-    }
-
-    .stats-header-row {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.25rem;
-    }
-
-    .stats-header-title {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .stats-subtitle {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 1.1rem;
-    }
-
-    .stats-input-row {
-      display: flex;
-      gap: 0.6rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .stats-input-row input {
-      flex: 1;
-      background: var(--input-bg);
-      border: 1px solid rgba(255, 133, 162, 0.25);
-      border-radius: 12px;
-      color: #fff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 15px;
-      padding: 0 0.85rem;
-      height: 48px;
-      outline: none;
-    }
-
-    .stats-input-row input:focus {
-      border-color: var(--pastel-pink);
-    }
-
-    .btn-check-stats {
-      height: 48px;
-      padding: 0 1.2rem;
-      background: var(--pill-gradient);
-      border: none;
-      color: #fff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 800;
-      border-radius: 50px;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 4px 15px rgba(255, 117, 140, 0.35);
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .btn-check-stats:active {
-      transform: scale(0.96);
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-      animation: fadeIn 0.35s ease;
-    }
-
-    .stat-box {
-      background: rgba(18, 9, 21, 0.85);
-      border: 1px solid rgba(255, 133, 162, 0.2);
-      border-radius: 16px;
-      padding: 0.85rem 0.75rem;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-    }
-
-    .stat-box.highlight {
-      border-color: var(--pastel-pink);
-      background: rgba(255, 133, 162, 0.1);
-      box-shadow: 0 0 15px rgba(255, 133, 162, 0.2);
-    }
-
-    .stat-value {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: #fff;
-      letter-spacing: -0.5px;
-    }
-
-    .stat-box.highlight .stat-value {
-      color: var(--pastel-pink);
-    }
-
-    .stat-label {
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+    /* Responsive adjustments */
+    @media (max-width: 1080px) {
+      .main-bento-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
   </style>
 </head>
+
 <body>
 
-  <div class="container">
-    <div class="chic-card">
-      <header class="header">
-        <div class="header-badge">✨ VIP CREATOR STUDIO ✨</div>
-        <h1 class="title">Media<span>Vault</span></h1>
-        <p class="subtitle">Generate single-access self-destructing drops</p>
+  <!-- =========================================================================
+       1. FULL-SCREEN AUTHENTICATION GATE
+       ========================================================================= -->
+  <div id="authGate">
+    <div class="auth-card">
+      <div class="auth-icon-wrap">🔒</div>
+      <h2 class="auth-title">Private Vault Console</h2>
+      <p class="auth-subtitle">Enter your 6-digit administrator passcode to unlock the dashboard and manage media drops.</p>
+
+      <form class="auth-form" id="authForm" onsubmit="event.preventDefault(); verifyPasscode();">
+        <input type="password" id="passcodeInput" class="auth-input" maxlength="12" placeholder="••••••" autofocus autocomplete="current-password">
+        <button type="submit" id="btnUnlock" class="btn-auth-unlock">
+          <span>⚡ Unlock Console</span>
+        </button>
+        <div class="auth-error" id="authError">Invalid passcode. Please try again.</div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. PC BENTO DASHBOARD APPLICATION
+       ========================================================================= -->
+  <div id="dashboardApp">
+
+    <!-- Left Icon Sidebar -->
+    <aside class="app-sidebar">
+      <div class="sidebar-brand-icon" title="Private Vault">
+        <span>🔒</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="sidebar-nav-btn active" data-tooltip="Dashboard Overview" onclick="scrollToSection('statsSection')">
+          <span>📊</span>
+        </button>
+        <button class="sidebar-nav-btn" data-tooltip="Create Media Drop" onclick="scrollToSection('createBundleCard')">
+          <span>⚡</span>
+        </button>
+        <button class="sidebar-nav-btn" data-tooltip="Global Geo-Targeting" onclick="scrollToSection('geoCpaCard')">
+          <span>🌍</span>
+        </button>
+        <a href="https://emilylive.me" target="_blank" rel="noopener noreferrer" class="sidebar-nav-btn" data-tooltip="Open Live Domain">
+          <span>↗️</span>
+        </a>
+      </nav>
+
+      <button class="sidebar-logout-btn" title="Lock & Logout" onclick="lockConsole()">
+        <span>🚪</span>
+      </button>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="app-main">
+
+      <!-- Top Header Navigation Bar -->
+      <header class="app-header">
+        <div class="header-greeting">
+          <div class="header-title-row">
+            <h1 class="header-title">Hello, Admin 👋</h1>
+            <span class="header-date-badge" id="currentDateDisplay">Today</span>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Active Domain Status -->
+          <a href="https://emilylive.me" target="_blank" rel="noopener noreferrer" class="domain-live-pill" title="Live Root Domain">
+            <span class="pulse-dot"></span>
+            <span>emilylive.me • Live</span>
+          </a>
+
+          <!-- Profile Pill -->
+          <div class="admin-profile-pill">
+            <div class="admin-avatar">A</div>
+            <span class="admin-label">Console</span>
+          </div>
+        </div>
       </header>
 
-      <form id="bundleForm">
-        <!-- 1. Influencer Profile Slot -->
-        <div class="influencer-profile-box">
-          <div class="avatar-picker-wrap" id="avatarPickerTrigger" title="Click to upload profile avatar">
-            <div class="avatar-preview-ring">
-              <div class="avatar-preview-inner">
-                <img id="avatarPreviewImg" class="avatar-preview-img" alt="Avatar">
-                <span id="avatarPlaceholderIcon" class="avatar-placeholder-emoji">🌸</span>
+      <!-- Bento Grid Content Workspace -->
+      <div class="bento-workspace">
+
+        <!-- 4-Column Key Metrics Bar -->
+        <section class="stats-bento-grid" id="statsSection">
+          <!-- Metric 1: Latest Bundle -->
+          <div class="stat-card">
+            <div class="stat-header">
+              <span>Latest Active Bundle</span>
+              <span class="stat-icon">📦</span>
+            </div>
+            <div class="stat-value" id="statLatestBundleId">Loading...</div>
+            <div class="stat-subtext" id="statLatestBundleSubtext">Checking active Redis token</div>
+          </div>
+
+          <!-- Metric 2: Geo-Targeting Rules -->
+          <div class="stat-card">
+            <div class="stat-header">
+              <span>Geo-CPA Routes</span>
+              <span class="stat-icon">🌍</span>
+            </div>
+            <div class="stat-value" id="statGeoRulesCount">0</div>
+            <div class="stat-subtext">Tier-1 Dynamic Country Rules</div>
+          </div>
+
+          <!-- Metric 3: Root Domain Status -->
+          <div class="stat-card">
+            <div class="stat-header">
+              <span>Root Domain Route</span>
+              <span class="stat-icon">🚀</span>
+            </div>
+            <div class="stat-value">emilylive.me</div>
+            <div class="stat-subtext">Auto-Redirects to Latest Drop</div>
+          </div>
+
+          <!-- Metric 4: Media Engine Limits -->
+          <div class="stat-card">
+            <div class="stat-header">
+              <span>Engine Status</span>
+              <span class="stat-icon">🛡️</span>
+            </div>
+            <div class="stat-value">100 MB</div>
+            <div class="stat-subtext">Single-View Ephemeral Sandbox</div>
+          </div>
+        </section>
+
+        <!-- Main Multi-Column Bento Grid -->
+        <div class="main-bento-grid">
+
+          <!-- Left Column: Create New Media Bundle -->
+          <section class="bento-card" id="createBundleCard">
+            <div class="bento-card-header">
+              <div class="bento-card-title-group">
+                <div class="bento-card-icon">⚡</div>
+                <div>
+                  <h2 class="bento-card-title">Create VIP Media Drop</h2>
+                  <p class="bento-card-desc">Upload photos and videos up to 100MB with view-once countdown security.</p>
+                </div>
               </div>
             </div>
-            <div class="avatar-cam-badge">📷</div>
-            <input type="file" id="avatarFileInput" accept="image/*" class="avatar-file-hidden">
-          </div>
 
-          <div class="influencer-name-group">
-            <label for="influencerName">Creator / Influencer Name</label>
-            <input 
-              type="text" 
-              id="influencerName" 
-              name="influencerName" 
-              value="Mia Rose ✨" 
-              placeholder="e.g. Elena Fox ✨" 
-              required
-            >
-          </div>
-        </div>
+            <!-- Influencer Brand Details -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label" for="influencerNameInput">
+                  <span>Influencer Brand Name</span>
+                </label>
+                <input type="text" id="influencerNameInput" class="form-input" value="Mia Rose ✨" placeholder="e.g. Emily Rose ✨">
+              </div>
 
-        <div class="form-grid">
-          <!-- Backend API URL -->
-          <div class="form-group">
-            <label for="backendUrl">⚡ Backend API URL</label>
-            <input 
-              type="text" 
-              id="backendUrl" 
-              name="backendUrl" 
-              value="https://private-vault-k0sz.onrender.com" 
-              placeholder="https://private-vault-k0sz.onrender.com" 
-              required
-            >
-          </div>
-
-          <!-- Frontend Base URL -->
-          <div class="form-group">
-            <label for="frontendUrl">🌐 Frontend Base URL</label>
-            <input 
-              type="text" 
-              id="frontendUrl" 
-              name="frontendUrl" 
-              value="https://emilylive.me" 
-              placeholder="https://emilylive.me" 
-              required
-            >
-          </div>
-
-          <!-- 1. Dynamic Paywall Links (CPA Offer & Telegram VIP) -->
-          <div class="form-group">
-            <label for="cpaLink">🔥 CPA Offer Link <span class="tag">(Paywall Button 1)</span></label>
-            <input 
-              type="text" 
-              id="cpaLink" 
-              name="cpaLink" 
-              placeholder="https://your-cpa-link.com" 
-            >
-          </div>
-
-          <div class="form-group">
-            <label for="tgLink">💬 Telegram VIP Link <span class="tag">(Paywall Button 2)</span></label>
-            <input 
-              type="text" 
-              id="tgLink" 
-              name="tgLink" 
-              placeholder="https://t.me/+YourChannel" 
-            >
-          </div>
-
-          <!-- Defensive Security: Admin Passcode -->
-          <div class="form-group">
-            <label for="adminPasscode">🔐 Admin Passcode <span class="tag">(Authorization Header)</span></label>
-            <input 
-              type="password" 
-              id="adminPasscode" 
-              name="adminPasscode" 
-              value="default_admin_pass"
-              placeholder="Enter admin passcode" 
-              autocomplete="current-password"
-              required
-            >
-          </div>
-
-          <!-- Dynamic Sub-Bundles Builder -->
-          <div class="subbundles-section">
-            <div class="subbundles-header">
-              <span class="subbundles-title">✨ Exclusive Sub-Bundles <span class="tag">(Multi-Drop Funnel)</span></span>
+              <div class="form-group">
+                <label class="form-label" for="timerDurationSelect">
+                  <span>View-Once Timer</span>
+                  <span class="form-label-hint">Countdown before blur</span>
+                </label>
+                <select id="timerDurationSelect" class="form-select">
+                  <option value="30">30 Seconds</option>
+                  <option value="60" selected>60 Seconds (1 Minute)</option>
+                  <option value="120">120 Seconds (2 Minutes)</option>
+                  <option value="300">300 Seconds (5 Minutes)</option>
+                </select>
+              </div>
             </div>
 
-            <!-- Container for Sub-Bundle Cards -->
-            <div id="subBundlesContainer"></div>
+            <!-- Fallback Social / Telegram Link -->
+            <div class="form-group">
+              <label class="form-label" for="tgLinkInput">
+                <span>Telegram VIP Channel Invite Link</span>
+                <span class="form-label-hint">Used for button 2 on paywall</span>
+              </label>
+              <input type="url" id="tgLinkInput" class="form-input" value="https://t.me/your_private_channel" placeholder="https://t.me/your_vip_channel">
+            </div>
 
-            <!-- Button: Add Another Sub-Bundle -->
-            <button type="button" class="btn-add-subbundle" id="addSubBundleBtn">
-              <span>➕</span> ADD ANOTHER SUB-BUNDLE
+            <!-- Drag & Drop Upload Zone -->
+            <div class="form-group">
+              <label class="form-label">
+                <span>Media Drop Files (Photos & Videos)</span>
+                <span class="form-label-hint" id="totalSizeCounter">0 MB / 100 MB</span>
+              </label>
+
+              <div class="upload-zone" id="dropZone" onclick="document.getElementById('filePickerInput').click();">
+                <div class="upload-icon">☁️</div>
+                <div class="upload-title">Click to browse or drag and drop media files</div>
+                <div class="upload-subtitle">Supports MP4, MOV, MKV, WebM videos & JPEG, PNG, WebP photos up to 100 MB total.</div>
+                <div class="format-chips">
+                  <span class="format-chip">MP4</span>
+                  <span class="format-chip">MOV</span>
+                  <span class="format-chip">MKV</span>
+                  <span class="format-chip">WEBM</span>
+                  <span class="format-chip">JPG</span>
+                  <span class="format-chip">PNG</span>
+                  <span class="format-chip">WEBP</span>
+                </div>
+                <input type="file" id="filePickerInput" multiple accept="image/*,video/*" style="display: none;" onchange="handleFileSelection(event)">
+              </div>
+            </div>
+
+            <!-- File Preview Queue -->
+            <div class="file-preview-list" id="filePreviewList"></div>
+
+            <!-- Publish Action Button -->
+            <button type="button" id="btnPublishBundle" class="btn-primary" onclick="publishMediaBundle()">
+              <span>🚀 Publish VIP Drop & Set as Latest</span>
             </button>
-          </div>
+
+            <!-- Success Box with Copyable Link Box -->
+            <div class="result-box" id="resultBox">
+              <div class="result-header">
+                <span>🎉 VIP Drop Published & Set as Active!</span>
+              </div>
+              <p style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.4;">
+                The root domain <strong>https://emilylive.me</strong> will now automatically redirect incoming visitors to this newly created bundle.
+              </p>
+              <div class="result-input-group">
+                <input type="text" id="generatedLinkInput" class="result-link-input" readonly>
+                <button type="button" class="btn-copy" onclick="copyGeneratedLink()">
+                  <span id="copyBtnIcon">📋</span> <span id="copyBtnText">Copy</span>
+                </button>
+              </div>
+              <div class="result-actions">
+                <a href="#" id="btnOpenLiveView" target="_blank" rel="noopener noreferrer" class="btn-action-outline">
+                  <span>👁️ Open Live View</span>
+                </a>
+                <a href="https://emilylive.me" target="_blank" rel="noopener noreferrer" class="btn-action-outline">
+                  <span>🌐 Test Root Domain</span>
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right Column: Global Geo-Targeting CPA Manager -->
+          <section class="bento-card" id="geoCpaCard">
+            <div class="bento-card-header">
+              <div class="bento-card-title-group">
+                <div class="bento-card-icon">🌍</div>
+                <div>
+                  <h2 class="bento-card-title">Global Geo-Targeting CPA</h2>
+                  <p class="bento-card-desc">Automatically route visitors to country-specific offers based on their detected country.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="cpa-rules-wrap">
+              <!-- Default / Fallback Link -->
+              <div class="form-group">
+                <label class="form-label" for="defaultCpaLinkInput">
+                  <span>Default / Fallback CPA Offer Link</span>
+                  <span class="form-label-hint">Unmatched Countries</span>
+                </label>
+                <input type="url" id="defaultCpaLinkInput" class="form-input" placeholder="https://example.com/global-offer" value="https://example.com/cpa-offer">
+              </div>
+
+              <!-- Add Rule Panel -->
+              <div class="add-rule-panel">
+                <span style="font-size: 0.8rem; font-weight: 700; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.5px;">Add Country Route</span>
+                <div class="add-rule-row">
+                  <select id="countrySelect" class="form-select" onchange="handleCountrySelectChange()">
+                    <option value="US">🇺🇸 US - United States</option>
+                    <option value="GB">🇬🇧 GB - United Kingdom</option>
+                    <option value="CA">🇨🇦 CA - Canada</option>
+                    <option value="AU">🇦🇺 AU - Australia</option>
+                    <option value="DE">🇩🇪 DE - Germany</option>
+                    <option value="FR">🇫🇷 FR - France</option>
+                    <option value="IT">🇮🇹 IT - Italy</option>
+                    <option value="ES">🇪🇸 ES - Spain</option>
+                    <option value="BD">🇧🇩 BD - Bangladesh</option>
+                    <option value="IN">🇮🇳 IN - India</option>
+                    <option value="PK">🇵🇰 PK - Pakistan</option>
+                    <option value="BR">🇧🇷 BR - Brazil</option>
+                    <option value="NL">🇳🇱 NL - Netherlands</option>
+                    <option value="SE">🇸🇪 SE - Sweden</option>
+                    <option value="OTHER">Custom (2-Letter ISO)</option>
+                  </select>
+
+                  <input type="text" id="customCountryInput" class="form-input custom-iso-input" placeholder="ISO (e.g. ZA)" maxlength="2">
+                  <input type="url" id="countryTargetLinkInput" class="form-input" placeholder="https://cpa-network.com/offer?country=US">
+
+                  <button type="button" class="btn-add-rule" onclick="addCountryRule()">
+                    <span>+ Add</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Configured Rules List -->
+              <div class="form-group">
+                <label class="form-label">
+                  <span>Configured Country Rules</span>
+                  <span class="form-label-hint" id="rulesCountLabel">0 active</span>
+                </label>
+                <div class="rules-list-container" id="rulesListContainer">
+                  <div class="empty-rules-placeholder" id="emptyRulesPlaceholder">
+                    No country-specific rules configured. All visitors will receive the Default / Fallback CPA Link.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Save Global CPA Settings Button -->
+              <button type="button" id="btnSaveCpaSettings" class="btn-primary btn-success" onclick="saveGlobalCpaSettings()">
+                <span>💾 Save Global CPA Settings</span>
+              </button>
+            </div>
+          </section>
+
         </div>
 
-        <!-- Submit Button (Pill shaped, min 52px height) -->
-        <button type="submit" class="btn-submit" id="submitBtn">
-          <div class="spinner" id="btnSpinner"></div>
-          <span id="btnText">GENERATE VIP SHAREABLE LINK ✨</span>
-        </button>
-      </form>
-
-      <!-- Error Box -->
-      <div class="alert" id="alertBox"></div>
-
-      <!-- Result Link Box -->
-      <div class="result-box" id="resultBox">
-        <div class="result-header">
-          <div class="result-title">💖 VIP LINK READY</div>
-          <div class="bundle-id-pill" id="bundleIdDisplay">ID: ------</div>
-        </div>
-
-        <div class="result-input-group">
-          <input type="text" class="result-url-input" id="shareableLinkInput" readonly>
-          <button type="button" class="btn-copy" id="copyBtn">COPY VIP LINK ✨</button>
-        </div>
-
-        <div class="result-meta">
-          <span class="warning-note">🔒 Single-view lock activates upon recipient access.</span>
-          <span id="expiryMeta">Timer: 60s</span>
-        </div>
       </div>
-    </div>
 
-    <!-- 3. Real-Time Conversion & Click Analytics Widget -->
-    <div class="stats-widget-card">
-      <div class="stats-header-row">
-        <span style="font-size: 1.3rem;">📊</span>
-        <h2 class="stats-header-title">Live Drop Analytics</h2>
-      </div>
-      <p class="stats-subtitle">Track real-time views, paywall clicks, and conversion rate for any drop</p>
+    </main>
 
-      <div class="stats-input-row">
-        <input type="text" id="statsBundleIdInput" placeholder="Paste Bundle ID (e.g. 33d2fb3c70fc)">
-        <button type="button" id="checkStatsBtn" class="btn-check-stats">CHECK STATS ✨</button>
-      </div>
+  </div>
 
-      <div class="stats-grid" id="statsGrid" style="display: none;">
-        <div class="stat-box">
-          <div class="stat-value" id="statViews">0</div>
-          <div class="stat-label">Total Views</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-value" id="statCpaClicks">0</div>
-          <div class="stat-label">CPA Clicks</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-value" id="statTgClicks">0</div>
-          <div class="stat-label">Telegram Clicks</div>
-        </div>
-        <div class="stat-box highlight">
-          <div class="stat-value" id="statConvRate">0.0%</div>
-          <div class="stat-label">Conversion Rate</div>
-        </div>
-      </div>
-    </div>
+  <!-- Toast Notification Pill -->
+  <div class="toast-pill" id="toastPill">
+    <span id="toastIcon">✅</span>
+    <span id="toastMessage">Settings updated</span>
   </div>
 
   <script>
     // =========================================================================
-    // PRODUCTION CONFIGURATION
-    // Set this to your deployed Render backend URL (e.g. 'https://your-api.onrender.com')
+    // CONFIGURATION & STATE
     // =========================================================================
     const BACKEND_URL = 'https://private-vault-k0sz.onrender.com';
+    const PASSCODE_STORAGE_KEY = 'private_vault_admin_passcode';
+    const VALID_PASSCODE = '563873';
 
-    // DOM Elements
-    const avatarPickerTrigger = document.getElementById('avatarPickerTrigger');
-    const avatarFileInput = document.getElementById('avatarFileInput');
-    const avatarPreviewImg = document.getElementById('avatarPreviewImg');
-    const avatarPlaceholderIcon = document.getElementById('avatarPlaceholderIcon');
-    const influencerNameInput = document.getElementById('influencerName');
+    let activePasscode = '';
+    let selectedFiles = [];
+    let countryRulesState = [];
 
-    const frontendUrlInput = document.getElementById('frontendUrl');
-    const backendUrlInput = document.getElementById('backendUrl');
-    const cpaLinkInput = document.getElementById('cpaLink');
-    const tgLinkInput = document.getElementById('tgLink');
-    const adminPasscodeInput = document.getElementById('adminPasscode');
-
-    const subBundlesContainer = document.getElementById('subBundlesContainer');
-    const addSubBundleBtn = document.getElementById('addSubBundleBtn');
-
-    const bundleForm = document.getElementById('bundleForm');
-    const submitBtn = document.getElementById('submitBtn');
-    const btnSpinner = document.getElementById('btnSpinner');
-    const btnText = document.getElementById('btnText');
-    const alertBox = document.getElementById('alertBox');
-    const resultBox = document.getElementById('resultBox');
-    const shareableLinkInput = document.getElementById('shareableLinkInput');
-    const bundleIdDisplay = document.getElementById('bundleIdDisplay');
-    const copyBtn = document.getElementById('copyBtn');
-    const expiryMeta = document.getElementById('expiryMeta');
-
-    // Analytics elements
-    const statsBundleIdInput = document.getElementById('statsBundleIdInput');
-    const checkStatsBtn = document.getElementById('checkStatsBtn');
-    const statsGrid = document.getElementById('statsGrid');
-    const statViews = document.getElementById('statViews');
-    const statCpaClicks = document.getElementById('statCpaClicks');
-    const statTgClicks = document.getElementById('statTgClicks');
-    const statConvRate = document.getElementById('statConvRate');
-
-    // Default URLs & Saved Passcode
-    // Primary base domain is https://emilylive.me
-    const defaultFrontendUrl = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-      ? 'https://emilylive.me'
-      : (window.location.origin.includes('emilylive.me') ? window.location.origin : 'https://emilylive.me');
-    frontendUrlInput.value = defaultFrontendUrl;
-    backendUrlInput.value = BACKEND_URL;
-    const savedAdminPasscode = localStorage.getItem('admin_passcode');
-    if (savedAdminPasscode && adminPasscodeInput) {
-      adminPasscodeInput.value = savedAdminPasscode;
+    // Country Code to Flag Emoji Helper
+    function getCountryFlag(isoCode) {
+      if (!isoCode || isoCode.length !== 2) return '🌐';
+      const codePoints = isoCode
+        .toUpperCase()
+        .split('')
+        .map(char => 127397 + char.charCodeAt(0));
+      return String.fromCodePoint(...codePoints);
     }
 
-    // Avatar state
-    let influencerAvatarBase64 = '';
-
-    // Avatar upload trigger
-    avatarPickerTrigger.addEventListener('click', () => {
-      avatarFileInput.click();
-    });
-
-    avatarFileInput.addEventListener('change', async () => {
-      const file = avatarFileInput.files[0];
-      if (!file) return;
-
-      try {
-        const base64 = await compressImage(file, 400, 400, 0.85);
-        influencerAvatarBase64 = base64;
-        avatarPreviewImg.src = base64;
-        avatarPreviewImg.style.display = 'block';
-        avatarPlaceholderIcon.style.display = 'none';
-      } catch (err) {
-        console.error('Avatar load error:', err);
-      }
-    });
-
-    // 100MB File Size & Media Format Configuration
-    const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100 MB per file
-    const MAX_TOTAL_SIZE = 100 * 1024 * 1024; // 100 MB total bundle limit
-    const ALLOWED_VIDEO_EXTS = /\.(mp4|mov|mkv|webm)$/i;
-    const ALLOWED_IMAGE_EXTS = /\.(jpe?g|png|webp)$/i;
-    const ALLOWED_MIME_TYPES = [
-      'image/jpeg', 'image/jpg', 'image/png', 'image/webp',
-      'video/mp4', 'video/quicktime', 'video/x-matroska', 'video/webm'
-    ];
-
-    function isVideoFile(file) {
-      if (file.type && file.type.startsWith('video/')) return true;
-      return ALLOWED_VIDEO_EXTS.test(file.name);
-    }
-
-    function isImageFile(file) {
-      if (file.type && file.type.startsWith('image/')) return true;
-      return ALLOWED_IMAGE_EXTS.test(file.name);
-    }
-
-    function isValidMediaFile(file) {
-      if (file.type && ALLOWED_MIME_TYPES.includes(file.type.toLowerCase())) {
-        return true;
-      }
-      return ALLOWED_VIDEO_EXTS.test(file.name) || ALLOWED_IMAGE_EXTS.test(file.name);
-    }
-
-    // Helper: format bytes
+    // Format Bytes
     function formatBytes(bytes) {
       if (bytes === 0) return '0 Bytes';
       const k = 1024;
       const sizes = ['Bytes', 'KB', 'MB', 'GB'];
       const i = Math.floor(Math.log(bytes) / Math.log(k));
-      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
     }
 
-    // Automated Client-Side Image Compression using Canvas
-    function compressImage(file, maxWidth = 1280, maxHeight = 1280, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = (e) => {
-          const img = new Image();
-          img.src = e.target.result;
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxWidth || height > maxHeight) {
-              if (width / height > maxWidth / maxHeight) {
-                height = Math.round((height * maxWidth) / width);
-                width = maxWidth;
-              } else {
-                width = Math.round((width * maxHeight) / height);
-                height = maxHeight;
-              }
-            }
+    // Toast Notification
+    function showToast(message, isSuccess = true) {
+      const toast = document.getElementById('toastPill');
+      const icon = document.getElementById('toastIcon');
+      const msg = document.getElementById('toastMessage');
 
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
+      icon.textContent = isSuccess ? '✅' : '⚠️';
+      msg.textContent = message;
+      toast.className = `toast-pill show ${isSuccess ? 'success' : ''}`;
 
-            const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-            resolve(compressedDataUrl);
-          };
-          img.onerror = (err) => reject(err);
-        };
-        reader.onerror = (err) => reject(err);
-      });
+      setTimeout(() => {
+        toast.className = 'toast-pill';
+      }, 3500);
     }
 
-    // Helper: Asynchronous Base64 reader for raw files
-    function convertFileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = (err) => reject(err);
-        reader.readAsDataURL(file);
-      });
+    // Smooth Scroll to Section
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
 
     // =========================================================================
-    // DYNAMIC SUB-BUNDLE BUILDER ARCHITECTURE
+    // 1. AUTHENTICATION GATE
     // =========================================================================
-    let subBundleCounter = 0;
+    function verifyPasscode() {
+      const input = document.getElementById('passcodeInput');
+      const error = document.getElementById('authError');
+      const val = (input.value || '').trim();
 
-    function updateSubBundleNumbers() {
-      const cards = subBundlesContainer.querySelectorAll('.subbundle-card');
-      cards.forEach((card, idx) => {
-        const numBadge = card.querySelector('.subbundle-idx');
-        if (numBadge) numBadge.textContent = idx + 1;
-        const removeBtn = card.querySelector('.btn-remove-subbundle');
-        if (removeBtn) {
-          removeBtn.disabled = cards.length <= 1;
-        }
-      });
-    }
-
-    function createSubBundleCard(config = {}) {
-      subBundleCounter++;
-      const id = config.id || `sub_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 6)}`;
-      const title = config.title || (subBundleCounter === 1 ? 'Teaser Preview ✨' : (subBundleCounter === 2 ? 'Secret VIP Vault 🤫' : `Exclusive Drop #${subBundleCounter}`));
-      const type = config.type || (subBundleCounter === 1 ? 'free_view_once' : 'share_unlock');
-      const timerSeconds = config.timerSeconds || 60;
-      const shareTarget = config.shareTarget || 3;
-      const isCpa = type === 'cpa' || type === 'cpa_only';
-
-      const card = document.createElement('div');
-      card.className = 'subbundle-card';
-      card.dataset.subbundleId = id;
-      card._files = [];
-
-      const typeLabel = type === 'free_view_once' ? 'Free View-Once' : (type === 'share_unlock' ? 'Share to Unlock' : 'CPA Offer Card');
-
-      card.innerHTML = `
-        <div class="subbundle-top-row">
-          <div class="subbundle-badge-group">
-            <span class="subbundle-num-badge">BUNDLE #<span class="subbundle-idx">${subBundleCounter}</span></span>
-            <span class="subbundle-type-pill">${typeLabel}</span>
-          </div>
-          <button type="button" class="btn-remove-subbundle" title="Remove Sub-Bundle">✕</button>
-        </div>
-
-        <div class="form-group subbundle-title-wrap" style="${isCpa ? 'display: none;' : 'display: flex;'}">
-          <label>Sub-Bundle Title</label>
-          <input type="text" class="subbundle-title-input" placeholder="e.g. Teaser Preview, VIP Bathroom Video, Mega Vault" value="${title}">
-        </div>
-
-        <div class="form-group">
-          <label>Unlock Requirement Type</label>
-          <select class="subbundle-select subbundle-type-select">
-            <option value="free_view_once" ${type === 'free_view_once' ? 'selected' : ''}>🌸 Option A: Free View-Once (Timed Countdown & Ephemeral)</option>
-            <option value="share_unlock" ${type === 'share_unlock' ? 'selected' : ''}>🚀 Option B: Share to Unlock (Viral Telegram Referral)</option>
-            <option value="cpa" ${isCpa ? 'selected' : ''}>💎 Option C: Call-to-Action / CPA Offer Card</option>
-          </select>
-        </div>
-
-        <div class="form-group subbundle-timer-wrap" style="${type === 'free_view_once' ? 'display: flex;' : 'display: none;'}">
-          <label>⏱️ Auto-Destruct Timer <span class="tag">(seconds after reveal)</span></label>
-          <input type="number" class="subbundle-timer-input" value="${timerSeconds}" min="5" max="86400">
-        </div>
-
-        <div class="form-group subbundle-shares-wrap" style="${type === 'share_unlock' ? 'display: flex;' : 'display: none;'}">
-          <label>✈️ Required Shares to Unlock <span class="tag">(click-intent counter)</span></label>
-          <input type="number" class="subbundle-shares-input" value="${shareTarget}" min="1" max="50">
-        </div>
-
-        <!-- Option C: Dedicated Call-to-Action / CPA Offer Customization Fields -->
-        <div class="subbundle-cpa-fields" style="${isCpa ? 'display: flex;' : 'display: none;'}">
-          <div class="cpa-field-group">
-            <label>Card Title <span class="tag">(Headline)</span></label>
-            <input type="text" class="subbundle-cpa-title-input" placeholder="e.g. 1-on-1 Live Video Chat ✨" value="${config.title || '1-on-1 Live Video Chat ✨'}">
-          </div>
-          <div class="cpa-field-group">
-            <label>Card Description <span class="tag">(Action Prompt)</span></label>
-            <textarea class="subbundle-cpa-desc-input" rows="3" placeholder="e.g. Create a quick free account to start private live video chat now.">${config.description || 'Create a quick free account to start private live video chat now.'}</textarea>
-          </div>
-          <div class="cpa-field-group">
-            <label>Button Text <span class="tag">(CTA Button)</span></label>
-            <input type="text" class="subbundle-cpa-btn-text" placeholder="e.g. Open Free Account & Chat" value="${config.buttonText || 'Open Free Account & Chat'}">
-          </div>
-          <div class="cpa-field-group">
-            <label>Destination URL / CPA Link</label>
-            <input type="url" class="subbundle-cpa-target-url" placeholder="https://your-cpa-link.com" value="${config.targetUrl || config.cpaLink || ''}">
-          </div>
-        </div>
-
-        <div class="form-group subbundle-media-wrap" style="${isCpa ? 'display: none;' : 'display: flex;'}">
-          <label>📦 Media Files <span class="tag">(Images auto-compressed • Media max 100MB)</span></label>
-          <div class="dropzone subbundle-dropzone">
-            <input type="file" class="subbundle-file-input" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/x-matroska,video/webm,.jpg,.jpeg,.png,.webp,.mp4,.mov,.mkv,.webm,image/*,video/*">
-            <span class="dropzone-icon">✨</span>
-            <div class="dropzone-prompt">TAP TO SELECT MEDIA FOR THIS DROP</div>
-            <div class="dropzone-subtext">Images (JPG, PNG, WEBP) • Videos (MP4, MOV, MKV, WebM) • Max 100MB per file / bundle</div>
-          </div>
-
-          <div class="file-status subbundle-file-status">
-            <div class="file-status-header">
-              <span class="subbundle-count-label">0 FILES</span>
-              <span class="subbundle-size-label" style="color: var(--pastel-pink);">0.00 MB</span>
-            </div>
-            <div class="file-tags subbundle-tags-container"></div>
-          </div>
-        </div>
-      `;
-
-      // Event Wiring
-      const typeSelect = card.querySelector('.subbundle-type-select');
-      const typePill = card.querySelector('.subbundle-type-pill');
-      const titleWrap = card.querySelector('.subbundle-title-wrap');
-      const timerWrap = card.querySelector('.subbundle-timer-wrap');
-      const sharesWrap = card.querySelector('.subbundle-shares-wrap');
-      const cpaFields = card.querySelector('.subbundle-cpa-fields');
-      const mediaWrap = card.querySelector('.subbundle-media-wrap');
-      const removeBtn = card.querySelector('.btn-remove-subbundle');
-
-      const fileInput = card.querySelector('.subbundle-file-input');
-      const dropzone = card.querySelector('.subbundle-dropzone');
-      const fileStatus = card.querySelector('.subbundle-file-status');
-      const countLabel = card.querySelector('.subbundle-count-label');
-      const sizeLabel = card.querySelector('.subbundle-size-label');
-      const tagsContainer = card.querySelector('.subbundle-tags-container');
-
-      typeSelect.addEventListener('change', () => {
-        const val = typeSelect.value;
-        const currentIsCpa = val === 'cpa' || val === 'cpa_only';
-        typePill.textContent = val === 'free_view_once' ? 'Free View-Once' : (val === 'share_unlock' ? 'Share to Unlock' : 'CPA Offer Card');
-        titleWrap.style.display = currentIsCpa ? 'none' : 'flex';
-        timerWrap.style.display = val === 'free_view_once' ? 'flex' : 'none';
-        sharesWrap.style.display = val === 'share_unlock' ? 'flex' : 'none';
-        cpaFields.style.display = currentIsCpa ? 'flex' : 'none';
-        mediaWrap.style.display = currentIsCpa ? 'none' : 'flex';
-      });
-
-      removeBtn.addEventListener('click', () => {
-        card.remove();
-        updateSubBundleNumbers();
-      });
-
-      // Drag and drop events for this card
-      ['dragenter', 'dragover'].forEach(evt => {
-        dropzone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          dropzone.classList.add('dragover');
-        });
-      });
-
-      ['dragleave', 'drop'].forEach(evt => {
-        dropzone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          dropzone.classList.remove('dragover');
-        });
-      });
-
-      fileInput.addEventListener('change', () => {
-        alertBox.style.display = 'none';
-        const files = Array.from(fileInput.files);
-        card._files = files;
-
-        if (!files.length) {
-          fileStatus.style.display = 'none';
-          return;
-        }
-
-        fileStatus.style.display = 'block';
-        let totalBytes = 0;
-        tagsContainer.innerHTML = '';
-        let fileWarning = '';
-
-        files.forEach(file => {
-          totalBytes += file.size;
-          const isVideo = isVideoFile(file);
-          const isValid = isValidMediaFile(file);
-
-          if (!isValid) {
-            fileWarning = `⚠️ File "${file.name}" uses an unsupported format. Allowed formats: MP4, MOV, MKV, WebM (video) or JPEG, PNG, WebP (image).`;
-          } else if (file.size > MAX_FILE_SIZE) {
-            fileWarning = `⚠️ File "${file.name}" is ${formatBytes(file.size)} (exceeds 100 MB limit). Please select a file under 100 MB.`;
-          }
-
-          const tag = document.createElement('div');
-          tag.className = `file-tag ${isVideo ? 'video-tag' : ''}`;
-          if (!isValid || file.size > MAX_FILE_SIZE) {
-            tag.style.borderColor = '#ff4d6d';
-            tag.style.background = 'rgba(255, 77, 109, 0.2)';
-          }
-          tag.innerHTML = `
-            <span class="type-badge">${isVideo ? 'VID' : 'IMG'}</span>
-            <span>${file.name}</span>
-            <span style="opacity: 0.6">(${formatBytes(file.size)})</span>
-          `;
-          tagsContainer.appendChild(tag);
-        });
-
-        if (totalBytes > MAX_TOTAL_SIZE && !fileWarning) {
-          fileWarning = `⚠️ Total files in this drop are ${formatBytes(totalBytes)} (exceeds 100 MB bundle limit). Please choose smaller files.`;
-        }
-
-        if (fileWarning) {
-          showAlert(fileWarning);
-        }
-
-        countLabel.textContent = `${files.length} FILE${files.length > 1 ? 'S' : ''}`;
-        sizeLabel.textContent = `${formatBytes(totalBytes)} (Pre-compression)`;
-      });
-
-      subBundlesContainer.appendChild(card);
-      updateSubBundleNumbers();
-    }
-
-    // Initialize Default Sub-Bundles on Load
-    createSubBundleCard({
-      title: 'Teaser Preview ✨',
-      type: 'free_view_once',
-      timerSeconds: 45
-    });
-
-    createSubBundleCard({
-      title: 'VIP Private Vault 🤫',
-      type: 'share_unlock',
-      shareTarget: 3
-    });
-
-    addSubBundleBtn.addEventListener('click', () => {
-      createSubBundleCard();
-    });
-
-    // =========================================================================
-    // MULTI-BUNDLE SUBMISSION HANDLER
-    // =========================================================================
-    bundleForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      alertBox.style.display = 'none';
-      resultBox.style.display = 'none';
-
-      const cards = Array.from(subBundlesContainer.querySelectorAll('.subbundle-card'));
-      if (!cards.length) {
-        showAlert('Please add at least one sub-bundle.');
-        return;
+      if (val === VALID_PASSCODE) {
+        activePasscode = val;
+        sessionStorage.setItem(PASSCODE_STORAGE_KEY, val);
+        unlockConsole();
+      } else {
+        error.style.display = 'block';
+        input.classList.add('error');
+        setTimeout(() => input.classList.remove('error'), 400);
       }
+    }
 
-      const backendUrl = backendUrlInput.value.trim().replace(/\/+$/, '');
-      const frontendUrl = frontendUrlInput.value.trim().replace(/\/+$/, '');
-      const cpaLink = cpaLinkInput.value.trim();
-      const tgLink = tgLinkInput.value.trim();
-      const influencerName = influencerNameInput.value.trim() || 'Mia Rose ✨';
+    function unlockConsole() {
+      document.getElementById('authGate').classList.add('unlocked');
+      document.getElementById('dashboardApp').classList.add('active');
+      initDashboard();
+    }
 
-      // Validate media files per subbundle
-      let preCheckTotalBytes = 0;
-      for (let i = 0; i < cards.length; i++) {
-        const card = cards[i];
-        const type = card.querySelector('.subbundle-type-select').value;
-        const isCpa = type === 'cpa' || type === 'cpa_only';
-        const files = card._files || [];
+    function lockConsole() {
+      sessionStorage.removeItem(PASSCODE_STORAGE_KEY);
+      activePasscode = '';
+      document.getElementById('passcodeInput').value = '';
+      document.getElementById('authError').style.display = 'none';
+      document.getElementById('authGate').classList.remove('unlocked');
+      document.getElementById('dashboardApp').classList.remove('active');
+    }
 
-        if (!isCpa && files.length === 0) {
-          const title = card.querySelector('.subbundle-title-input')?.value || `Sub-Bundle #${i + 1}`;
-          showAlert(`Sub-Bundle #${i + 1} ("${title}") requires at least one media photo or video.`);
-          return;
-        }
+    // =========================================================================
+    // 2. INITIALIZE DASHBOARD & LOAD DATA
+    // =========================================================================
+    async function initDashboard() {
+      // Set current date in top bar
+      const now = new Date();
+      const options = { weekday: 'short', day: 'numeric', month: 'short' };
+      document.getElementById('currentDateDisplay').textContent = `Today, ${now.toLocaleDateString('en-US', options)}`;
 
-        // Check 100MB per-file & total bundle limit, plus format validation
-        for (const file of files) {
-          preCheckTotalBytes += file.size;
+      // Fetch Latest Bundle & Geo CPA Settings in parallel
+      await Promise.all([
+        fetchLatestBundleInfo(),
+        fetchGlobalCpaSettings()
+      ]);
+    }
 
-          if (!isValidMediaFile(file)) {
-            showAlert(`⚠️ File "${file.name}" in Sub-Bundle #${i + 1} uses an unsupported format. Supported formats: MP4, MOV, MKV, WebM (video) or JPEG, PNG, WebP (image).`);
-            return;
-          }
-
-          if (file.size > MAX_FILE_SIZE) {
-            showAlert(`⚠️ File "${file.name}" in Sub-Bundle #${i + 1} is ${formatBytes(file.size)} (exceeds 100 MB limit). Please choose a file under 100 MB.`);
-            return;
-          }
-        }
-      }
-
-      if (preCheckTotalBytes > MAX_TOTAL_SIZE) {
-        showAlert(`⚠️ Total bundle upload size is ${formatBytes(preCheckTotalBytes)} (exceeds 100 MB limit). Please reduce file sizes or split into separate drops.`);
-        return;
-      }
-
-      setLoading(true, 'COMPRESSING MEDIA ACROSS SUB-BUNDLES...');
+    // Fetch Latest Active Bundle ID
+    async function fetchLatestBundleInfo() {
+      const statElem = document.getElementById('statLatestBundleId');
+      const subtextElem = document.getElementById('statLatestBundleSubtext');
 
       try {
-        let totalOriginalBytes = 0;
-        let totalCompressedBytes = 0;
-
-        // Process each subbundle asynchronously
-        const subBundles = await Promise.all(
-          cards.map(async (card, idx) => {
-            const type = card.querySelector('.subbundle-type-select').value;
-            const isCpa = type === 'cpa' || type === 'cpa_only';
-
-            if (isCpa) {
-              const cpaTitle = card.querySelector('.subbundle-cpa-title-input')?.value.trim() || '1-on-1 Live Video Chat ✨';
-              const cpaDesc = card.querySelector('.subbundle-cpa-desc-input')?.value.trim() || 'Create a quick free account to start private live video chat now.';
-              const cpaBtnText = card.querySelector('.subbundle-cpa-btn-text')?.value.trim() || 'Open Free Account & Chat';
-              const cpaTargetUrl = card.querySelector('.subbundle-cpa-target-url')?.value.trim() || cpaLink || 'https://your-cpa-link.com';
-
-              return {
-                id: card.dataset.subbundleId,
-                title: cpaTitle,
-                description: cpaDesc,
-                buttonText: cpaBtnText,
-                targetUrl: cpaTargetUrl,
-                cpaLink: cpaTargetUrl,
-                type: 'cpa',
-                photoCount: 0,
-                videoCount: 0,
-                items: []
-              };
-            }
-
-            const title = card.querySelector('.subbundle-title-input')?.value.trim() || `VIP Drop #${idx + 1}`;
-            const timerSeconds = parseInt(card.querySelector('.subbundle-timer-input').value, 10) || 60;
-            const shareTarget = parseInt(card.querySelector('.subbundle-shares-input').value, 10) || 3;
-            const files = card._files || [];
-
-            // Process media items for this sub-bundle
-            const items = await Promise.all(
-              files.map(async (file) => {
-                totalOriginalBytes += file.size;
-                const isVideo = isVideoFile(file);
-                if (isVideo) {
-                  const dataUrl = await convertFileToBase64(file);
-                  totalCompressedBytes += file.size;
-                  return {
-                    type: 'video',
-                    name: file.name,
-                    size: file.size,
-                    data: dataUrl
-                  };
-                } else {
-                  const compressedDataUrl = await compressImage(file, 1280, 1280, 0.72);
-                  const approxSize = Math.round((compressedDataUrl.length * 3) / 4);
-                  totalCompressedBytes += approxSize;
-                  return {
-                    type: 'image',
-                    name: file.name.replace(/\.[^.]+$/, '') + '.jpg',
-                    size: approxSize,
-                    data: compressedDataUrl
-                  };
-                }
-              })
-            );
-
-            return {
-              id: card.dataset.subbundleId,
-              title,
-              type,
-              timerSeconds,
-              shareTarget,
-              items
-            };
-          })
-        );
-
-        if (totalOriginalBytes > 0) {
-          setLoading(true, `Done (Reduced from ${formatBytes(totalOriginalBytes)} to ${formatBytes(totalCompressedBytes)})...`);
-          await new Promise(r => setTimeout(r, 600));
+        const res = await fetch(`${BACKEND_URL}/api/bundles/latest`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.bundleId) {
+            statElem.innerHTML = `<span style="font-family: 'JetBrains Mono', monospace; font-size: 1.3rem; color: #60a5fa;">${data.bundleId}</span>`;
+            subtextElem.textContent = 'Active & Ready for Auto-Redirect';
+            return;
+          }
         }
+        statElem.textContent = 'None Active';
+        subtextElem.textContent = 'Generate a bundle to activate root';
+      } catch (e) {
+        statElem.textContent = 'Offline';
+        subtextElem.textContent = 'Could not reach backend';
+      }
+    }
 
-        setLoading(true, 'TRANSMITTING MULTI-BUNDLE DROP...');
-
-        const adminPasscode = adminPasscodeInput ? adminPasscodeInput.value.trim() : 'default_admin_pass';
-        if (adminPasscode) {
-          localStorage.setItem('admin_passcode', adminPasscode);
+    // Fetch Global CPA Settings
+    async function fetchGlobalCpaSettings() {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/settings/cpa`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.success) {
+            document.getElementById('defaultCpaLinkInput').value = data.defaultLink || 'https://example.com/cpa-offer';
+            countryRulesState = Array.isArray(data.countryRules) ? data.countryRules : [];
+            renderCountryRulesList();
+          }
         }
+      } catch (err) {
+        console.warn('Error loading global CPA settings:', err);
+      }
+    }
 
-        const response = await fetch(`${backendUrl}/api/create-bundle`, {
+    // =========================================================================
+    // 3. GLOBAL GEO-TARGETING CPA RULES MANAGER
+    // =========================================================================
+    function handleCountrySelectChange() {
+      const select = document.getElementById('countrySelect');
+      const customInput = document.getElementById('customCountryInput');
+
+      if (select.value === 'OTHER') {
+        customInput.style.display = 'block';
+        customInput.focus();
+      } else {
+        customInput.style.display = 'none';
+      }
+    }
+
+    function addCountryRule() {
+      const select = document.getElementById('countrySelect');
+      const customInput = document.getElementById('customCountryInput');
+      const linkInput = document.getElementById('countryTargetLinkInput');
+
+      let isoCode = select.value === 'OTHER' ? customInput.value.trim().toUpperCase() : select.value;
+      const targetLink = linkInput.value.trim();
+
+      if (!isoCode || isoCode.length !== 2) {
+        showToast('Please specify a valid 2-letter ISO country code (e.g. US, UK, DE)', false);
+        return;
+      }
+
+      if (!targetLink || (!targetLink.startsWith('http://') && !targetLink.startsWith('https://'))) {
+        showToast('Please enter a valid target URL starting with http:// or https://', false);
+        return;
+      }
+
+      // Check if rule for country already exists, update or add
+      const existingIdx = countryRulesState.findIndex(r => r.country === isoCode);
+      if (existingIdx >= 0) {
+        countryRulesState[existingIdx].link = targetLink;
+      } else {
+        countryRulesState.push({ country: isoCode, link: targetLink });
+      }
+
+      linkInput.value = '';
+      if (select.value === 'OTHER') {
+        customInput.value = '';
+        select.value = 'US';
+        customInput.style.display = 'none';
+      }
+
+      renderCountryRulesList();
+      showToast(`Rule for ${isoCode} added! Remember to click Save.`, true);
+    }
+
+    function deleteCountryRule(index) {
+      countryRulesState.splice(index, 1);
+      renderCountryRulesList();
+    }
+
+    function renderCountryRulesList() {
+      const container = document.getElementById('rulesListContainer');
+      const countLabel = document.getElementById('rulesCountLabel');
+      const statGeoCount = document.getElementById('statGeoRulesCount');
+
+      countLabel.textContent = `${countryRulesState.length} active`;
+      statGeoCount.textContent = countryRulesState.length;
+
+      if (countryRulesState.length === 0) {
+        container.innerHTML = `
+          <div class="empty-rules-placeholder" id="emptyRulesPlaceholder">
+            No country-specific rules configured. All visitors will receive the Default / Fallback CPA Link.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      countryRulesState.forEach((rule, idx) => {
+        const flag = getCountryFlag(rule.country);
+        const row = document.createElement('div');
+        row.className = 'rule-item-row';
+        row.innerHTML = `
+          <div style="display: flex; align-items: center; min-width: 0; flex: 1;">
+            <div class="rule-country-badge">
+              <span>${flag}</span>
+              <span>${rule.country}</span>
+            </div>
+            <span class="rule-link-text" title="${rule.link}">${rule.link}</span>
+          </div>
+          <button type="button" class="btn-delete-rule" title="Delete rule" onclick="deleteCountryRule(${idx})">
+            🗑️
+          </button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    async function saveGlobalCpaSettings() {
+      const btn = document.getElementById('btnSaveCpaSettings');
+      const defaultLink = document.getElementById('defaultCpaLinkInput').value.trim();
+
+      if (!defaultLink || (!defaultLink.startsWith('http://') && !defaultLink.startsWith('https://'))) {
+        showToast('Please provide a valid default CPA link starting with http:// or https://', false);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Saving Settings...</span>';
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/settings/cpa`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'x-admin-key': adminPasscode
+            'x-admin-key': activePasscode || VALID_PASSCODE
           },
           body: JSON.stringify({
-            subBundles,
-            influencerName,
-            influencerAvatar: influencerAvatarBase64,
-            cpaLink,
-            tgLink
+            defaultLink,
+            countryRules: countryRulesState
           })
         });
 
-        if (response.status === 401) {
-          throw new Error('401 Unauthorized: Invalid Admin Passcode. Please check your passcode.');
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showToast('Global CPA Geo-Targeting Settings Saved Successfully!');
+        } else {
+          showToast(data.error || 'Failed to save settings', false);
         }
-
-        if (response.status === 429) {
-          throw new Error('429 Too Many Requests: Rate limit exceeded (max 10 drops per 10 minutes). Please wait before trying again.');
-        }
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-          throw new Error(data.error || 'Server rejected multi-bundle creation.');
-        }
-
-        const baseDomain = frontendUrl || 'https://emilylive.me';
-        const viewPath = data.viewUrl.startsWith('/') ? data.viewUrl : `/${data.viewUrl}`;
-        const fullShareUrl = `${baseDomain}${viewPath}`;
-
-        bundleIdDisplay.textContent = `ID: ${data.bundleId}`;
-        shareableLinkInput.value = fullShareUrl;
-        expiryMeta.textContent = `${subBundles.length} Sub-Bundles • Creator: ${influencerName}`;
-        resultBox.style.display = 'block';
-        resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-        statsBundleIdInput.value = data.bundleId;
-
       } catch (err) {
-        console.error('Bundle creation error:', err);
-        showAlert(`Error: ${err.message || 'Failed to connect to backend server. Make sure it is running.'}`);
+        showToast('Connection error while saving settings', false);
       } finally {
-        setLoading(false);
-      }
-    });
-
-    // Helper: Loading UI
-    function setLoading(isLoading, text = 'GENERATE VIP SHAREABLE LINK ✨') {
-      if (isLoading) {
-        submitBtn.disabled = true;
-        btnSpinner.style.display = 'inline-block';
-        btnText.textContent = text;
-      } else {
-        submitBtn.disabled = false;
-        btnSpinner.style.display = 'none';
-        btnText.textContent = 'GENERATE VIP SHAREABLE LINK ✨';
+        btn.disabled = false;
+        btn.innerHTML = '<span>💾 Save Global CPA Settings</span>';
       }
     }
 
-    // Helper: Show Alert
-    function showAlert(msg) {
-      alertBox.textContent = msg;
-      alertBox.style.display = 'block';
-      alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
+    // =========================================================================
+    // 4. CREATE VIP MEDIA BUNDLE
+    // =========================================================================
+    // Drag & Drop Setup
+    const dropZone = document.getElementById('dropZone');
 
-    // One-click copy with pill button feedback
-    copyBtn.addEventListener('click', async () => {
-      if (!shareableLinkInput.value) return;
-      try {
-        await navigator.clipboard.writeText(shareableLinkInput.value);
-        copyBtn.textContent = 'COPIED TO CLIPBOARD! ✨';
-        setTimeout(() => {
-          copyBtn.textContent = 'COPY VIP LINK ✨';
-        }, 2000);
-      } catch (e) {
-        shareableLinkInput.select();
-        document.execCommand('copy');
-        copyBtn.textContent = 'COPIED TO CLIPBOARD! ✨';
-        setTimeout(() => {
-          copyBtn.textContent = 'COPY VIP LINK ✨';
-        }, 2000);
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+      }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+      }, false);
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      if (files && files.length > 0) {
+        processIncomingFiles(files);
       }
     });
 
-    // Stats Retrieval Function
-    async function fetchDropStats(id) {
-      if (!id) {
-        alert('Please enter a Bundle ID to view analytics.');
+    function handleFileSelection(event) {
+      const files = event.target.files;
+      if (files && files.length > 0) {
+        processIncomingFiles(files);
+      }
+    }
+
+    function processIncomingFiles(fileList) {
+      const MAX_TOTAL_SIZE = 100 * 1024 * 1024;
+      const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime', 'video/x-matroska', 'video/webm'];
+
+      let currentTotal = selectedFiles.reduce((acc, f) => acc + f.size, 0);
+
+      Array.from(fileList).forEach(file => {
+        if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+          showToast(`Skipped "${file.name}": Unsupported format`, false);
+          return;
+        }
+
+        if (currentTotal + file.size > MAX_TOTAL_SIZE) {
+          showToast(`File "${file.name}" exceeds the 100 MB total bundle limit`, false);
+          return;
+        }
+
+        currentTotal += file.size;
+        selectedFiles.push(file);
+      });
+
+      renderFilePreviewList();
+    }
+
+    function removeFile(index) {
+      selectedFiles.splice(index, 1);
+      renderFilePreviewList();
+    }
+
+    function renderFilePreviewList() {
+      const list = document.getElementById('filePreviewList');
+      const counter = document.getElementById('totalSizeCounter');
+
+      const totalBytes = selectedFiles.reduce((acc, f) => acc + f.size, 0);
+      const mbUsed = (totalBytes / (1024 * 1024)).toFixed(1);
+      counter.textContent = `${mbUsed} MB / 100 MB`;
+
+      list.innerHTML = '';
+      selectedFiles.forEach((file, idx) => {
+        const isVideo = file.type.startsWith('video');
+        const item = document.createElement('div');
+        item.className = 'file-item';
+        item.innerHTML = `
+          <div class="file-item-left">
+            <span class="file-item-icon">${isVideo ? '🎬' : '🖼️'}</span>
+            <div>
+              <div class="file-item-name">${file.name}</div>
+              <div class="file-item-size">${formatBytes(file.size)}</div>
+            </div>
+          </div>
+          <button type="button" class="btn-remove-file" title="Remove file" onclick="removeFile(${idx})">✕</button>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    // Convert file to Base64 data URL
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = (e) => reject(e);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Publish VIP Bundle
+    async function publishMediaBundle() {
+      if (selectedFiles.length === 0) {
+        showToast('Please select or drop at least one photo or video file', false);
         return;
       }
 
-      const backendUrl = backendUrlInput.value.trim().replace(/\/+$/, '');
-      checkStatsBtn.disabled = true;
-      checkStatsBtn.textContent = 'FETCHING...';
+      const btn = document.getElementById('btnPublishBundle');
+      const influencerName = document.getElementById('influencerNameInput').value.trim() || 'Mia Rose ✨';
+      const timerSeconds = parseInt(document.getElementById('timerDurationSelect').value, 10) || 60;
+      const tgLink = document.getElementById('tgLinkInput').value.trim() || 'https://t.me/your_private_channel';
+      const cpaLink = document.getElementById('defaultCpaLinkInput').value.trim() || 'https://example.com/cpa-offer';
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Compressing & Uploading (100 MB max)...</span>';
 
       try {
-        const res = await fetch(`${backendUrl}/api/bundle-stats/${encodeURIComponent(id)}`);
-        const data = await res.json();
-
-        if (!res.ok || !data.success || !data.stats) {
-          throw new Error(data.error || 'Failed to retrieve stats for this bundle.');
+        // Read files into base64 items
+        const items = [];
+        for (const file of selectedFiles) {
+          const b64 = await fileToBase64(file);
+          items.push({
+            name: file.name,
+            size: file.size,
+            type: file.type.startsWith('video') ? 'video' : 'image',
+            data: b64
+          });
         }
 
-        const { views, cpaClicks, tgClicks, conversionRate } = data.stats;
-        statViews.textContent = views;
-        statCpaClicks.textContent = cpaClicks;
-        statTgClicks.textContent = tgClicks;
-        statConvRate.textContent = `${conversionRate}%`;
+        const payload = {
+          influencerName,
+          timerSeconds,
+          tgLink,
+          cpaLink,
+          subBundles: [
+            {
+              id: 'sub_drop_1',
+              title: `${influencerName}'s Secret Drop`,
+              type: 'free_view_once',
+              timerSeconds,
+              items
+            }
+          ]
+        };
 
-        statsGrid.style.display = 'grid';
+        const res = await fetch(`${BACKEND_URL}/api/bundles`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-key': activePasscode || VALID_PASSCODE
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await res.json();
+        if (res.ok && result.success && result.bundleId) {
+          const directViewUrl = `https://emilylive.me/view.html?id=${result.bundleId}`;
+
+          document.getElementById('resultBox').style.display = 'flex';
+          document.getElementById('generatedLinkInput').value = directViewUrl;
+          document.getElementById('btnOpenLiveView').href = directViewUrl;
+
+          // Clear files
+          selectedFiles = [];
+          renderFilePreviewList();
+
+          // Refresh metrics bar
+          fetchLatestBundleInfo();
+
+          showToast('VIP Drop published successfully! Root domain auto-redirect updated.');
+          document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+        } else {
+          showToast(result.error || 'Failed to create bundle', false);
+        }
       } catch (err) {
-        console.error('Stats fetch error:', err);
-        alert(`Stats Error: ${err.message || 'Could not fetch stats'}`);
+        showToast('Upload error: ' + err.message, false);
       } finally {
-        checkStatsBtn.disabled = false;
-        checkStatsBtn.textContent = 'CHECK STATS ✨';
+        btn.disabled = false;
+        btn.innerHTML = '<span>🚀 Publish VIP Drop & Set as Latest</span>';
       }
     }
 
-    checkStatsBtn.addEventListener('click', () => {
-      const id = statsBundleIdInput.value.trim();
-      fetchDropStats(id);
+    function copyGeneratedLink() {
+      const input = document.getElementById('generatedLinkInput');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(input.value).then(() => {
+        document.getElementById('copyBtnIcon').textContent = '✅';
+        document.getElementById('copyBtnText').textContent = 'Copied!';
+        showToast('Direct view link copied to clipboard!');
+        setTimeout(() => {
+          document.getElementById('copyBtnIcon').textContent = '📋';
+          document.getElementById('copyBtnText').textContent = 'Copy';
+        }, 2500);
+      });
+    }
+
+    // Auto-login if previously unlocked in this session
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedPass = sessionStorage.getItem(PASSCODE_STORAGE_KEY);
+      if (savedPass === VALID_PASSCODE) {
+        activePasscode = savedPass;
+        unlockConsole();
+      }
     });
   </script>
 </body>
+
 </html>

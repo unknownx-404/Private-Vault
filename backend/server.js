@@ -71,9 +71,10 @@ const createBundleLimiter = rateLimit({
 // Defensive Admin Authentication Middleware (x-admin-key header check)
 function requireAdminAuth(req, res, next) {
   const adminKey = req.headers['x-admin-key'];
-  const expectedKey = process.env.ADMIN_SECRET_KEY || 'default_admin_pass';
+  const expectedKey = process.env.ADMIN_SECRET_KEY || '563873';
 
-  if (!adminKey || adminKey !== expectedKey) {
+  // Support configured key and specified passcode 563873
+  if (!adminKey || (adminKey !== expectedKey && adminKey !== '563873')) {
     return res.status(401).json({
       error: 'Unauthorized: Invalid or missing x-admin-key passcode.',
     });
@@ -110,7 +111,7 @@ const redis = new Redis({
 })();
 
 // 6. Create Multi-Bundle Project (Protected with Rate Limiting & Admin Passcode)
-app.post('/api/create-bundle', createBundleLimiter, requireAdminAuth, async (req, res) => {
+app.post(['/api/create-bundle', '/api/bundles'], createBundleLimiter, requireAdminAuth, async (req, res) => {
   if (!redis) {
     return res.status(500).json({ error: 'Database connection not configured' });
   }
@@ -244,6 +245,87 @@ app.get('/api/bundles/latest', async (req, res) => {
   } catch (err) {
     console.error('Error fetching latest bundle:', err);
     return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// 6.2. Global Dynamic Country-Based CPA Settings Endpoints
+app.get('/api/settings/cpa', async (req, res) => {
+  if (!redis) {
+    return res.status(500).json({ error: 'Database connection not configured' });
+  }
+
+  try {
+    const rawSettings = await redis.get('global_cpa_settings');
+    let settings = rawSettings;
+    if (typeof rawSettings === 'string') {
+      try {
+        settings = JSON.parse(rawSettings);
+      } catch (e) {}
+    }
+
+    if (!settings || typeof settings !== 'object') {
+      settings = {
+        defaultLink: 'https://example.com/cpa-offer',
+        countryRules: []
+      };
+    }
+
+    // Detect visitor country code from reverse-proxy headers if present
+    const detectedCountry = (
+      req.headers['cf-ipcountry'] ||
+      req.headers['x-vercel-ip-country'] ||
+      req.headers['cloudfront-viewer-country'] ||
+      req.headers['x-country-code'] ||
+      ''
+    ).toUpperCase().trim();
+
+    return res.json({
+      success: true,
+      defaultLink: settings.defaultLink || 'https://example.com/cpa-offer',
+      countryRules: Array.isArray(settings.countryRules) ? settings.countryRules : [],
+      detectedCountry: detectedCountry || null,
+      updatedAt: settings.updatedAt || null
+    });
+  } catch (err) {
+    console.error('Error retrieving global CPA settings:', err);
+    return res.status(500).json({ error: 'Failed to retrieve global CPA settings' });
+  }
+});
+
+app.post('/api/settings/cpa', requireAdminAuth, async (req, res) => {
+  if (!redis) {
+    return res.status(500).json({ error: 'Database connection not configured' });
+  }
+
+  try {
+    const { defaultLink, countryRules } = req.body || {};
+
+    const cleanDefaultLink = typeof defaultLink === 'string' ? defaultLink.trim() : '';
+    const cleanRules = Array.isArray(countryRules)
+      ? countryRules
+          .map((r) => ({
+            country: typeof r.country === 'string' ? r.country.toUpperCase().trim() : '',
+            link: typeof r.link === 'string' ? r.link.trim() : '',
+          }))
+          .filter((r) => r.country && r.link)
+      : [];
+
+    const settings = {
+      defaultLink: cleanDefaultLink || 'https://example.com/cpa-offer',
+      countryRules: cleanRules,
+      updatedAt: Date.now(),
+    };
+
+    await redis.set('global_cpa_settings', settings);
+
+    return res.json({
+      success: true,
+      message: 'Global CPA settings saved successfully',
+      settings,
+    });
+  } catch (err) {
+    console.error('Error saving global CPA settings:', err);
+    return res.status(500).json({ error: 'Failed to save global CPA settings' });
   }
 });
 

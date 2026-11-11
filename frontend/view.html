@@ -1305,6 +1305,98 @@
     let isRevealed = false;
     let activeBackendUrl = BACKEND_URL;
 
+    // Global Dynamic Country-Based CPA Routing Engine
+    let detectedVisitorCountry = null;
+    let resolvedDynamicCpaOfferLink = null;
+    let globalCpaSettingsCache = null;
+
+    async function initGlobalCpaRouting(apiBase) {
+      try {
+        // 1. Fetch Global CPA Settings (and detect visitor country from reverse-proxy headers)
+        const settingsRes = await fetch(`${apiBase}/api/settings/cpa`);
+        if (settingsRes.ok) {
+          const settingsData = await settingsRes.json();
+          if (settingsData && settingsData.success) {
+            globalCpaSettingsCache = settingsData;
+            if (settingsData.detectedCountry) {
+              detectedVisitorCountry = String(settingsData.detectedCountry).toUpperCase().trim();
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Could not fetch global CPA settings:', err.message);
+      }
+
+      // 2. Fallback Geo-IP Country Detection if header detection was not available
+      if (!detectedVisitorCountry) {
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 2000);
+          const geoRes = await fetch('https://get.geojs.io/v1/ip/country.json', { signal: controller.signal });
+          clearTimeout(timeout);
+          if (geoRes.ok) {
+            const geoData = await geoRes.json();
+            if (geoData && geoData.country) {
+              detectedVisitorCountry = String(geoData.country).toUpperCase().trim();
+            }
+          }
+        } catch (e) {
+          try {
+            const controller2 = new AbortController();
+            const timeout2 = setTimeout(() => controller2.abort(), 2000);
+            const geoRes2 = await fetch('https://ipapi.co/json/', { signal: controller2.signal });
+            clearTimeout(timeout2);
+            if (geoRes2.ok) {
+              const geoData2 = await geoRes2.json();
+              if (geoData2 && geoData2.country_code) {
+                detectedVisitorCountry = String(geoData2.country_code).toUpperCase().trim();
+              }
+            }
+          } catch (e2) {}
+        }
+      }
+
+      // 3. Match visitor country code against countryRules
+      let matchedLink = null;
+      if (globalCpaSettingsCache && Array.isArray(globalCpaSettingsCache.countryRules) && detectedVisitorCountry) {
+        const rule = globalCpaSettingsCache.countryRules.find(
+          r => r && r.country && r.country.toUpperCase().trim() === detectedVisitorCountry
+        );
+        if (rule && rule.link) {
+          matchedLink = rule.link.trim();
+        }
+      }
+
+      // 4. Fallback to defaultLink if no rule matched
+      if (!matchedLink && globalCpaSettingsCache && globalCpaSettingsCache.defaultLink) {
+        matchedLink = globalCpaSettingsCache.defaultLink.trim();
+      }
+
+      if (matchedLink) {
+        resolvedDynamicCpaOfferLink = matchedLink;
+        applyDynamicCpaLinks();
+      }
+
+      return resolvedDynamicCpaOfferLink;
+    }
+
+    function getDynamicCpaOfferUrl(fallbackUrl) {
+      return resolvedDynamicCpaOfferLink || fallbackUrl || globalBundleData?.cpaLink || globalCpaSettingsCache?.defaultLink || 'https://example.com/cpa-offer';
+    }
+
+    function applyDynamicCpaLinks() {
+      const activeUrl = getDynamicCpaOfferUrl();
+      if (!activeUrl) return;
+
+      const safeUrl = sanitizeSafeUrl(activeUrl, 'https://example.com/cpa-offer');
+      if (btnCpaOffer) {
+        btnCpaOffer.href = safeUrl;
+      }
+      document.querySelectorAll('.btn-cpa-promo-action').forEach(el => {
+        el.href = safeUrl;
+      });
+    }
+
     // User & Referral State
     let currentUserId = null;
     let currentReferralCount = 0;
@@ -1997,7 +2089,7 @@
       const body = card.querySelector('.subbundle-view-body');
       body.innerHTML = '';
 
-      const rawUrl = subBundle.targetUrl || subBundle.cpaLink || globalBundleData?.cpaLink || 'https://example.com/cpa-offer';
+      const rawUrl = getDynamicCpaOfferUrl(subBundle.targetUrl || subBundle.cpaLink);
       const safeTargetUrl = sanitizeSafeUrl(rawUrl, 'https://example.com/cpa-offer');
       const title = subBundle.title || '1-on-1 Live Video Chat ✨';
       const desc = subBundle.description || 'Create a quick free account to start private live video chat now.';
@@ -2197,6 +2289,9 @@
       }
       activeBackendUrl = apiBase;
 
+      // Initialize Global Country-Based Dynamic CPA Routing in background
+      initGlobalCpaRouting(apiBase);
+
       try {
         const response = await fetch(`${apiBase}/api/view-bundle/${encodeURIComponent(bundleId)}`, {
           method: 'POST',
@@ -2236,10 +2331,9 @@
 
         const subBundles = globalBundleData.subBundles || [];
 
-        // Dynamic Paywall Links with strict protocol validation
-        if (globalBundleData.cpaLink) {
-          btnCpaOffer.href = sanitizeSafeUrl(globalBundleData.cpaLink, 'https://example.com/cpa-offer');
-        }
+        // Dynamic Paywall Links with strict protocol validation & Geo CPA routing
+        const resolvedCpa = getDynamicCpaOfferUrl(globalBundleData.cpaLink);
+        btnCpaOffer.href = sanitizeSafeUrl(resolvedCpa, 'https://example.com/cpa-offer');
         if (globalBundleData.tgLink) {
           btnTelegramVip.href = sanitizeSafeUrl(globalBundleData.tgLink, 'https://t.me/your_private_channel');
         }
