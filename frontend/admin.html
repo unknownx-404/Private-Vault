@@ -1661,6 +1661,148 @@
       box-shadow: 0 4px 15px var(--accent-blue-glow);
     }
 
+    /* Column 3 Right Stack Container */
+    .bento-column-right {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      min-width: 0;
+    }
+
+    /* CPA Clicks Split Donut Chart (Matching Reference Image) */
+    .cpa-split-bento-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.5rem;
+      position: relative;
+    }
+
+    .cpa-split-badge-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #94a3b8;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .cpa-split-body {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding-top: 0.25rem;
+    }
+
+    .cpa-donut-wrapper {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cpa-donut-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .cpa-donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .cpa-donut-center-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 2px;
+      letter-spacing: 0.4px;
+    }
+
+    .cpa-donut-center-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .cpa-split-legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.95rem 1.15rem;
+      flex: 1;
+      align-content: center;
+      min-width: 0;
+    }
+
+    .cpa-split-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .cpa-split-country {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cpa-split-value-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cpa-split-bar {
+      width: 3.5px;
+      height: 14px;
+      border-radius: 2px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .cpa-split-pct {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .cpa-split-count {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    @media (max-width: 640px) {
+      .cpa-split-body {
+        flex-direction: column;
+        align-items: center;
+        gap: 1.25rem;
+      }
+      .cpa-split-legend-grid {
+        width: 100%;
+      }
+    }
+
     /* Responsive */
     @media (max-width: 1280px) {
       .main-bento-grid {
@@ -2130,6 +2272,9 @@
             </div>
           </section>
 
+        <!-- Column 3: Global Geo-CPA & Real-Time Country Analytics Stack -->
+        <div class="bento-column-right">
+
           <!-- =================================================================
                CARD 3: GLOBAL GEO-CPA & ANALYTICS (RIGHT COLUMN)
                ================================================================= -->
@@ -2151,6 +2296,22 @@
                 <span class="form-label-hint">Unmatched</span>
               </label>
               <input type="url" id="defaultCpaLinkInput" class="form-input" placeholder="https://example.com/cpa-offer" value="https://example.com/cpa-offer">
+            </div>
+
+            <!-- Global Reset / Re-lock Duration -->
+            <div class="form-group">
+              <label class="form-label" for="resetExpiredTimeInput">
+                <span>Global Reset / Re-lock Duration</span>
+                <span class="form-label-hint">Access Renewal</span>
+              </label>
+              <div style="display: flex; gap: 0.6rem; align-items: center;">
+                <input type="number" id="resetExpiredTimeInput" class="form-input" min="1" value="60" style="width: 110px;" placeholder="60">
+                <select id="resetExpiredTimeUnit" class="form-select" style="width: 120px;">
+                  <option value="minutes">Minutes</option>
+                  <option value="hours">Hours</option>
+                </select>
+                <span style="font-size: 0.76rem; color: var(--text-dim); line-height: 1.3;">Time before an expired drop unlocks again</span>
+              </div>
             </div>
 
             <!-- Add Country Route Panel -->
@@ -2199,7 +2360,7 @@
 
             <!-- Save Global CPA Settings Button -->
             <button type="button" id="btnSaveCpaSettings" class="btn-save-geo" onclick="saveGlobalCpaSettings()">
-              <span>💾 Save Global CPA Settings</span>
+              <span>💾 Save Global Settings</span>
             </button>
 
             <!-- Conversion Analytics Inspector -->
@@ -2236,6 +2397,42 @@
               </div>
             </div>
           </section>
+
+          <!-- =================================================================
+               CARD: CPA CLICKS SPLIT BY COUNTRY (DONUT / PIE CHART)
+               ================================================================= -->
+          <section class="bento-card cpa-split-bento-card" id="cpaSplitCard">
+            <div class="bento-card-header" style="margin-bottom: 1.15rem;">
+              <div class="bento-card-title-group">
+                <div class="bento-card-icon" style="background: rgba(250, 204, 21, 0.12); color: #facc15;">🍩</div>
+                <div>
+                  <h2 class="bento-card-title">CPA Clicks Split</h2>
+                  <p class="bento-card-desc">Traffic share by configured geo-destination.</p>
+                </div>
+              </div>
+              <span class="cpa-split-badge-pill">Live</span>
+            </div>
+
+            <div class="cpa-split-body">
+              <!-- Left Side: Circular SVG Donut Chart -->
+              <div class="cpa-donut-wrapper">
+                <svg id="cpaDonutSvg" class="cpa-donut-svg" viewBox="0 0 160 160">
+                  <!-- Segments rendered dynamically -->
+                </svg>
+                <div class="cpa-donut-center">
+                  <span class="cpa-donut-center-label">Total</span>
+                  <span class="cpa-donut-center-val" id="cpaDonutTotalVal">0</span>
+                </div>
+              </div>
+
+              <!-- Right Side: Country Legend & Stat Rows (2-Column Grid) -->
+              <div class="cpa-split-legend-grid" id="cpaSplitLegendGrid">
+                <!-- Dynamically rendered country legend rows -->
+              </div>
+            </div>
+          </section>
+
+        </div>
 
         </div>
 
@@ -3100,6 +3297,20 @@
             document.getElementById('defaultCpaLinkInput').value = data.defaultLink || 'https://example.com/cpa-offer';
             countryRulesState = Array.isArray(data.countryRules) ? data.countryRules : [];
             renderCountryRulesList();
+
+            // Populate Global Reset Duration
+            const resetMins = parseInt(data.resetExpiredTime, 10) || 60;
+            const resetInput = document.getElementById('resetExpiredTimeInput');
+            const unitSelect = document.getElementById('resetExpiredTimeUnit');
+            if (resetInput && unitSelect) {
+              if (resetMins >= 60 && resetMins % 60 === 0) {
+                resetInput.value = resetMins / 60;
+                unitSelect.value = 'hours';
+              } else {
+                resetInput.value = resetMins;
+                unitSelect.value = 'minutes';
+              }
+            }
           }
         }
       } catch (err) {
@@ -3116,6 +3327,10 @@
         return;
       }
 
+      const resetRaw = Math.max(1, parseInt(document.getElementById('resetExpiredTimeInput')?.value, 10) || 60);
+      const resetUnit = document.getElementById('resetExpiredTimeUnit')?.value || 'minutes';
+      const resetExpiredTime = resetUnit === 'hours' ? resetRaw * 60 : resetRaw;
+
       btn.disabled = true;
       btn.innerHTML = '<span>⏳ Saving Settings...</span>';
 
@@ -3128,13 +3343,14 @@
           },
           body: JSON.stringify({
             defaultLink,
-            countryRules: countryRulesState
+            countryRules: countryRulesState,
+            resetExpiredTime
           })
         });
 
         const data = await res.json();
         if (res.ok && data.success) {
-          showToast('Global CPA Geo-Targeting Settings Saved Successfully!');
+          showToast('Global CPA & Reset Settings Saved Successfully!');
         } else {
           showToast(data.error || 'Failed to save settings', false);
         }
@@ -3142,7 +3358,7 @@
         showToast('Connection error while saving settings', false);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<span>💾 Save Global CPA Settings</span>';
+        btn.innerHTML = '<span>💾 Save Global Settings</span>';
       }
     }
 
@@ -3212,11 +3428,130 @@
             document.getElementById('statTotalBundles').textContent = (data.totalBundles || 0).toLocaleString();
             document.getElementById('statTotalClicks').textContent = (data.totalClicks || 0).toLocaleString();
             document.getElementById('statCTR').textContent = data.ctr || '0.0%';
+
+            // Render Real-Time Donut / Pie Chart & Country Breakdown
+            renderCpaClicksSplit(data.clicksByCountry || [], data.totalClicks || 0);
           }
         }
       } catch (err) {
         console.warn('Analytics overview fetch warning:', err.message);
       }
+    }
+
+    const DONUT_COLORS = [
+      '#facc15', // Electric Yellow
+      '#ff5376', // Hot Pink
+      '#8b5cf6', // Soft Purple
+      '#4ade80', // Mint Green
+      '#fb923c', // Bright Orange
+      '#38bdf8', // Sky Blue
+      '#c084fc', // Lavender
+      '#f43f5e'  // Coral Red
+    ];
+
+    function renderCpaClicksSplit(countryData, totalClicks) {
+      const svg = document.getElementById('cpaDonutSvg');
+      const totalValElem = document.getElementById('cpaDonutTotalVal');
+      const legendGrid = document.getElementById('cpaSplitLegendGrid');
+
+      if (!svg || !totalValElem || !legendGrid) return;
+
+      totalValElem.textContent = (totalClicks || 0).toLocaleString();
+
+      // Clear existing SVG and legend
+      svg.innerHTML = '';
+      legendGrid.innerHTML = '';
+
+      const cx = 80;
+      const cy = 80;
+      const r = 58;
+      const strokeWidth = 18;
+      const circumference = 2 * Math.PI * r; // ~364.42
+
+      // If no clicks recorded or empty country data
+      if (!countryData || countryData.length === 0 || totalClicks === 0) {
+        // Render subtle background circle placeholder
+        const track = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        track.setAttribute('cx', cx);
+        track.setAttribute('cy', cy);
+        track.setAttribute('r', r);
+        track.setAttribute('fill', 'none');
+        track.setAttribute('stroke', 'rgba(255, 255, 255, 0.08)');
+        track.setAttribute('stroke-width', strokeWidth);
+        svg.appendChild(track);
+
+        // Display empty legend state
+        legendGrid.innerHTML = `
+          <div class="cpa-split-item" style="grid-column: span 2; padding: 0.8rem 0; color: var(--text-dim); font-size: 0.78rem;">
+            No CPA clicks recorded yet. Segments will appear automatically as visitors engage.
+          </div>
+        `;
+        return;
+      }
+
+      const activeItems = countryData.filter(d => (d.clicks || 0) > 0);
+      const itemsToRender = countryData;
+
+      let cumulativeOffset = 0;
+      let renderedSegments = 0;
+
+      // Render Donut Segments
+      itemsToRender.forEach((item, index) => {
+        const color = DONUT_COLORS[index % DONUT_COLORS.length];
+        const clicks = item.clicks || 0;
+        const ratio = totalClicks > 0 ? (clicks / totalClicks) : 0;
+        const dashLength = ratio * circumference;
+        const gapLength = circumference - dashLength;
+
+        if (dashLength > 0) {
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', cx);
+          circle.setAttribute('cy', cy);
+          circle.setAttribute('r', r);
+          circle.setAttribute('fill', 'none');
+          circle.setAttribute('stroke', color);
+          circle.setAttribute('stroke-width', strokeWidth);
+          circle.setAttribute('stroke-dasharray', `${Math.max(0.1, dashLength - (activeItems.length > 1 ? 2.5 : 0))} ${gapLength + (activeItems.length > 1 ? 2.5 : 0)}`);
+          circle.setAttribute('stroke-dashoffset', `${-cumulativeOffset}`);
+          circle.setAttribute('stroke-linecap', 'butt');
+          circle.setAttribute('style', 'transition: stroke-dashoffset 0.6s ease, stroke-dasharray 0.6s ease;');
+          svg.appendChild(circle);
+
+          cumulativeOffset += dashLength;
+          renderedSegments++;
+        }
+      });
+
+      // If segments sum didn't fill, render subtle background track behind
+      if (renderedSegments === 0) {
+        const track = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        track.setAttribute('cx', cx);
+        track.setAttribute('cy', cy);
+        track.setAttribute('r', r);
+        track.setAttribute('fill', 'none');
+        track.setAttribute('stroke', 'rgba(255, 255, 255, 0.08)');
+        track.setAttribute('stroke-width', strokeWidth);
+        svg.appendChild(track);
+      }
+
+      // Render 2-Column Legend Grid (matching reference image exactly)
+      itemsToRender.forEach((item, index) => {
+        const color = DONUT_COLORS[index % DONUT_COLORS.length];
+        const pct = item.percentage !== undefined ? item.percentage : (totalClicks > 0 ? Math.round((item.clicks / totalClicks) * 100) : 0);
+        const clicksCount = item.clicks || 0;
+
+        const cell = document.createElement('div');
+        cell.className = 'cpa-split-item';
+        cell.innerHTML = `
+          <div class="cpa-split-country" title="${item.name || item.country}">${item.name || item.country}</div>
+          <div class="cpa-split-value-row">
+            <span class="cpa-split-bar" style="background-color: ${color};"></span>
+            <span class="cpa-split-pct">${pct}%</span>
+            <span class="cpa-split-count">(${clicksCount.toLocaleString()})</span>
+          </div>
+        `;
+        legendGrid.appendChild(cell);
+      });
     }
 
     // =========================================================================

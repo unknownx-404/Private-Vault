@@ -479,9 +479,31 @@ app.post('/api/analytics/click', async (req, res) => {
       } catch (e) {}
     }
 
-    // Atomically increment country-specific click counter
-    if (detectedCountry && detectedCountry.length === 2) {
+    // Check configured global country rules
+    let isConfiguredCountry = false;
+    try {
+      const rawSettings = await redis.get('global_cpa_settings');
+      let settings = rawSettings;
+      if (typeof rawSettings === 'string') {
+        try {
+          settings = JSON.parse(rawSettings);
+        } catch (e) {}
+      }
+      const rules = Array.isArray(settings?.countryRules) ? settings.countryRules : [];
+      if (detectedCountry && detectedCountry.length === 2) {
+        isConfiguredCountry = rules.some(
+          (r) => r && typeof r.country === 'string' && r.country.toUpperCase().trim() === detectedCountry
+        );
+      }
+    } catch (ruleErr) {
+      console.warn('Failed to check country rules:', ruleErr.message);
+    }
+
+    // Increment configured country counter or DEFAULT
+    if (isConfiguredCountry && detectedCountry) {
       await redis.incr(`clicks:country:${detectedCountry}`);
+    } else {
+      await redis.incr('clicks:country:DEFAULT');
     }
 
     return res.json({ success: true });
@@ -491,17 +513,18 @@ app.post('/api/analytics/click', async (req, res) => {
   }
 });
 
-// 6.6. Analytics Overview: Total Visitors, Bundles, Clicks & Conversion Rate
+// 6.6. Analytics Overview: Total Visitors, Bundles, Clicks, CTR & Country Breakdown
 app.get('/api/analytics/overview', async (req, res) => {
   if (!redis) {
     return res.status(500).json({ error: 'Database connection not configured' });
   }
 
   try {
-    const [viewsRaw, clicksRaw, totalBundlesCount] = await Promise.all([
+    const [viewsRaw, clicksRaw, totalBundlesCount, rawSettings] = await Promise.all([
       redis.get('stats:total_views'),
       redis.get('stats:total_clicks'),
       redis.scard('bundles:all'),
+      redis.get('global_cpa_settings'),
     ]);
 
     const totalViews = parseInt(viewsRaw || 0, 10);
@@ -509,12 +532,97 @@ app.get('/api/analytics/overview', async (req, res) => {
     const totalBundles = parseInt(totalBundlesCount || 0, 10);
     const ctr = totalViews > 0 ? ((totalClicks / totalViews) * 100).toFixed(1) : '0.0';
 
+    let settings = rawSettings;
+    if (typeof rawSettings === 'string') {
+      try {
+        settings = JSON.parse(rawSettings);
+      } catch (e) {}
+    }
+    const countryRules = Array.isArray(settings?.countryRules) ? settings.countryRules : [];
+
+    // Country name dictionary for high-fidelity presentation
+    const countryNames = {
+      US: 'United States (US)',
+      GB: 'United Kingdom (UK)',
+      CA: 'Canada (CA)',
+      AU: 'Australia (AU)',
+      DE: 'Germany (DE)',
+      FR: 'France (FR)',
+      IT: 'Italy (IT)',
+      ES: 'Spain (ES)',
+      BD: 'Bangladesh (BD)',
+      IN: 'India (IN)',
+      PK: 'Pakistan (PK)',
+      BR: 'Brazil (BR)',
+      NL: 'Netherlands (NL)',
+      SE: 'Sweden (SE)',
+      DEFAULT: 'Default / Others',
+    };
+
+    // Extract unique configured country codes
+    const trackedCountries = Array.from(
+      new Set(
+        countryRules
+          .map((r) => (r && typeof r.country === 'string' ? r.country.toUpperCase().trim() : ''))
+          .filter((c) => c && c.length === 2)
+      )
+    );
+
+    // Query click counts for all configured countries + DEFAULT
+    const countryKeys = trackedCountries.map((c) => `clicks:country:${c}`);
+    countryKeys.push('clicks:country:DEFAULT');
+
+    const clickCounts = await Promise.all(
+      countryKeys.map(async (key) => {
+        const val = await redis.get(key);
+        return parseInt(val || 0, 10);
+      })
+    );
+
+    let sumTrackedClicks = 0;
+    const clicksByCountry = trackedCountries.map((code, idx) => {
+      const clicks = clickCounts[idx] || 0;
+      sumTrackedClicks += clicks;
+      return {
+        country: code,
+        name: countryNames[code] || `${code} (${code})`,
+        clicks,
+      };
+    });
+
+    const defaultClicks = clickCounts[clickCounts.length - 1] || 0;
+    sumTrackedClicks += defaultClicks;
+
+    // Append DEFAULT / Others segment
+    clicksByCountry.push({
+      country: 'DEFAULT',
+      name: 'Default / Others',
+      clicks: defaultClicks,
+    });
+
+    // If totalClicks > sumTrackedClicks due to legacy records, reconcile into DEFAULT
+    if (totalClicks > sumTrackedClicks) {
+      const diff = totalClicks - sumTrackedClicks;
+      const defEntry = clicksByCountry.find((c) => c.country === 'DEFAULT');
+      if (defEntry) {
+        defEntry.clicks += diff;
+      }
+    }
+
+    // Compute percentage breakdown
+    const totalBasis = Math.max(totalClicks, 1);
+    clicksByCountry.forEach((item) => {
+      item.percentage = totalClicks > 0 ? Math.round((item.clicks / totalBasis) * 100) : 0;
+    });
+
     return res.json({
       success: true,
       totalViews,
       totalClicks,
       totalBundles,
       ctr: `${ctr}%`,
+      clicksByCountry,
+      resetExpiredTime: parseInt(settings?.resetExpiredTime, 10) || 60,
     });
   } catch (err) {
     console.error('Error fetching analytics overview:', err);
@@ -540,7 +648,8 @@ app.get('/api/settings/cpa', async (req, res) => {
     if (!settings || typeof settings !== 'object') {
       settings = {
         defaultLink: 'https://example.com/cpa-offer',
-        countryRules: []
+        countryRules: [],
+        resetExpiredTime: 60,
       };
     }
 
@@ -557,6 +666,7 @@ app.get('/api/settings/cpa', async (req, res) => {
       success: true,
       defaultLink: settings.defaultLink || 'https://example.com/cpa-offer',
       countryRules: Array.isArray(settings.countryRules) ? settings.countryRules : [],
+      resetExpiredTime: parseInt(settings.resetExpiredTime, 10) || 60,
       detectedCountry: detectedCountry || null,
       updatedAt: settings.updatedAt || null
     });
@@ -572,7 +682,7 @@ app.post('/api/settings/cpa', requireAdminAuth, async (req, res) => {
   }
 
   try {
-    const { defaultLink, countryRules } = req.body || {};
+    const { defaultLink, countryRules, resetExpiredTime } = req.body || {};
 
     const cleanDefaultLink = typeof defaultLink === 'string' ? defaultLink.trim() : '';
     const cleanRules = Array.isArray(countryRules)
@@ -583,10 +693,12 @@ app.post('/api/settings/cpa', requireAdminAuth, async (req, res) => {
           }))
           .filter((r) => r.country && r.link)
       : [];
+    const cleanResetTime = Math.max(1, parseInt(resetExpiredTime, 10) || 60);
 
     const settings = {
       defaultLink: cleanDefaultLink || 'https://example.com/cpa-offer',
       countryRules: cleanRules,
+      resetExpiredTime: cleanResetTime,
       updatedAt: Date.now(),
     };
 
@@ -732,6 +844,19 @@ app.post('/api/view-bundle/:id', viewLimiter, async (req, res) => {
       })
     );
 
+    // Fetch global CPA settings for reset duration
+    let globalResetTime = 60;
+    try {
+      const rawSettings = await redis.get('global_cpa_settings');
+      let settings = rawSettings;
+      if (typeof rawSettings === 'string') {
+        try { settings = JSON.parse(rawSettings); } catch (e) {}
+      }
+      if (settings && settings.resetExpiredTime) {
+        globalResetTime = Math.max(1, parseInt(settings.resetExpiredTime, 10) || 60);
+      }
+    } catch (e) {}
+
     return res.json({
       success: true,
       userId: userHash,
@@ -743,6 +868,7 @@ app.post('/api/view-bundle/:id', viewLimiter, async (req, res) => {
         cpaLink: bundleData.cpaLink || '',
         customOfferLink: bundleData.customOfferLink || '',
         tgLink: bundleData.tgLink || '',
+        resetExpiredTime: globalResetTime,
         subBundles: sanitizedSubBundles,
       },
     });
@@ -849,8 +975,22 @@ app.post('/api/expire-subbundle/:bundleId/:subBundleId', async (req, res) => {
         .update(`${ip}:${clientFingerprint || ''}`)
         .digest('hex');
 
-    await redis.set(`expired:${bundleId}:${subBundleId}:${targetUserId}`, '1');
-    return res.json({ success: true });
+    // Retrieve global resetExpiredTime setting
+    let resetExpiredMinutes = 60;
+    try {
+      const rawSettings = await redis.get('global_cpa_settings');
+      let settings = rawSettings;
+      if (typeof rawSettings === 'string') {
+        try { settings = JSON.parse(rawSettings); } catch (e) {}
+      }
+      if (settings && settings.resetExpiredTime) {
+        resetExpiredMinutes = Math.max(1, parseInt(settings.resetExpiredTime, 10) || 60);
+      }
+    } catch (e) {}
+
+    const ttlSeconds = resetExpiredMinutes * 60;
+    await redis.set(`expired:${bundleId}:${subBundleId}:${targetUserId}`, '1', { ex: ttlSeconds });
+    return res.json({ success: true, resetExpiredMinutes });
   } catch (err) {
     console.error('Error expiring sub-bundle:', err);
     return res.status(500).json({ error: 'Failed to mark sub-bundle as expired' });

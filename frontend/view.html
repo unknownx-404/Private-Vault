@@ -1308,13 +1308,14 @@
     let isRevealed = false;
     let activeBackendUrl = BACKEND_URL;
 
-    // Global Dynamic Country-Based CPA Routing Engine
+    // Global Dynamic Country-Based CPA Routing & Expiration Engine
     let detectedVisitorCountry = null;
     try {
       detectedVisitorCountry = sessionStorage.getItem('visitor_detected_country') || null;
     } catch (e) {}
     let resolvedDynamicCpaOfferLink = null;
     let globalCpaSettingsCache = null;
+    let globalResetExpiredMinutes = 60;
 
     async function initGlobalCpaRouting(apiBase) {
       try {
@@ -1324,6 +1325,9 @@
           const settingsData = await settingsRes.json();
           if (settingsData && settingsData.success) {
             globalCpaSettingsCache = settingsData;
+            if (settingsData.resetExpiredTime) {
+              globalResetExpiredMinutes = Math.max(1, parseInt(settingsData.resetExpiredTime, 10) || 60);
+            }
             if (settingsData.detectedCountry) {
               detectedVisitorCountry = String(settingsData.detectedCountry).toUpperCase().trim();
               try { sessionStorage.setItem('visitor_detected_country', detectedVisitorCountry); } catch (e) {}
@@ -1537,6 +1541,13 @@
         } catch (e) { }
       });
       activeBlobUrls = [];
+
+      // Save client expired timestamp for global reset duration tracking
+      if (bundleId) {
+        try {
+          localStorage.setItem(`bundle_expired_at_${bundleId}`, Date.now().toString());
+        } catch (e) {}
+      }
 
       // Mark expired on backend if applicable
       if (bundleId && subBundleId) {
@@ -1844,6 +1855,13 @@
                   timerDigits.textContent = '00:00';
                   timerPill.classList.remove('warning', 'active-countdown');
                   timerPill.classList.add('expired');
+
+                  // Save client expired timestamp for global reset duration tracking
+                  if (bundleId) {
+                    try {
+                      localStorage.setItem(`bundle_expired_at_${bundleId}`, Date.now().toString());
+                    } catch (e) {}
+                  }
 
                   // Mark expired on backend
                   const clientFingerprint = generateClientFingerprint();
@@ -2321,6 +2339,9 @@
       }
 
       // Apply Influencer Branding (Name & Avatar)
+      if (globalBundleData && globalBundleData.resetExpiredTime) {
+        globalResetExpiredMinutes = Math.max(1, parseInt(globalBundleData.resetExpiredTime, 10) || 60);
+      }
       const influencerName = globalBundleData.influencerName || 'Emily ✨';
       if (creatorNameDisplay) {
         creatorNameDisplay.textContent = influencerName;
@@ -2389,19 +2410,40 @@
       }
       activeBackendUrl = apiBase;
 
-      // 1. Instant 0ms Visual Rendering from sessionStorage cache (non-blocking)
+      // Check if previously expired locally and whether global reset duration has elapsed
       const cacheKey = `bundle_cache_${bundleId}`;
-      let renderedFromCache = false;
+      const expiredTimestampKey = `bundle_expired_at_${bundleId}`;
+      let isLocallyExpiredLocked = false;
       try {
-        const cachedRaw = sessionStorage.getItem(cacheKey);
-        if (cachedRaw) {
-          const cachedData = JSON.parse(cachedRaw);
-          if (cachedData && cachedData.data) {
-            renderBundlePayload(cachedData);
-            renderedFromCache = true;
+        const storedExpiredAt = localStorage.getItem(expiredTimestampKey);
+        if (storedExpiredAt) {
+          const elapsedMinutes = (Date.now() - parseInt(storedExpiredAt, 10)) / (1000 * 60);
+          if (elapsedMinutes >= globalResetExpiredMinutes) {
+            // Duration has elapsed: reset client lock and wipe cached expiration
+            localStorage.removeItem(expiredTimestampKey);
+            sessionStorage.removeItem(cacheKey);
+          } else {
+            isLocallyExpiredLocked = true;
           }
         }
       } catch (e) {}
+
+      // 1. Instant 0ms Visual Rendering from sessionStorage cache (non-blocking)
+      let renderedFromCache = false;
+      if (!isLocallyExpiredLocked) {
+        try {
+          const cachedRaw = sessionStorage.getItem(cacheKey);
+          if (cachedRaw) {
+            const cachedData = JSON.parse(cachedRaw);
+            if (cachedData && cachedData.data) {
+              renderBundlePayload(cachedData);
+              renderedFromCache = true;
+            }
+          }
+        } catch (e) {}
+      } else {
+        showDummyLockedCard();
+      }
 
       // 2. Initialize Global Country-Based Dynamic CPA Routing in background (non-blocking)
       setTimeout(() => {
