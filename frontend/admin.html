@@ -30,12 +30,20 @@
       touch-action: manipulation;
     }
 
+    html,
+    body {
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      height: auto !important;
+      min-height: 100% !important;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+    }
+
     html {
       min-height: 100vh;
       min-height: 100dvh;
       min-height: -webkit-fill-available;
-      scroll-behavior: smooth;
-      overflow-x: hidden;
       overscroll-behavior-y: none;
       -webkit-text-size-adjust: 100%;
     }
@@ -59,9 +67,7 @@
       padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
       padding-left: calc(0.85rem + env(safe-area-inset-left, 0px));
       padding-right: calc(0.85rem + env(safe-area-inset-right, 0px));
-      overflow-x: hidden;
       overscroll-behavior-y: none;
-      -webkit-overflow-scrolling: touch;
       margin: 0;
     }
 

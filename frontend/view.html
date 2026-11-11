@@ -57,12 +57,20 @@
       touch-action: manipulation;
     }
 
+    html,
+    body {
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      height: auto !important;
+      min-height: 100% !important;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+    }
+
     html {
       min-height: 100vh;
       min-height: 100dvh;
       min-height: -webkit-fill-available;
-      scroll-behavior: smooth;
-      overflow-x: hidden;
       overscroll-behavior-y: none;
       -webkit-text-size-adjust: 100%;
     }
@@ -80,9 +88,7 @@
       min-height: -webkit-fill-available;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
       overscroll-behavior-y: none;
-      -webkit-overflow-scrolling: touch;
       margin: 0;
       padding: 0;
       padding-bottom: calc(140px + env(safe-area-inset-bottom, 20px));
@@ -283,7 +289,8 @@
       display: flex;
       flex-direction: column;
       gap: 1.1rem;
-      touch-action: pan-y;
+      height: auto;
+      overflow: visible;
     }
 
     /* Loading / Decrypting Card */
@@ -778,46 +785,54 @@
       transform: scale(0.96);
     }
 
-    /* Telegram Spoiler / View-Once Media Card */
+    /* Media Item Wrapper & Telegram Spoiler / View-Once Media Card */
+    .media-item-wrapper,
     .media-card {
       width: 100%;
       background: #000;
-      border-radius: 22px;
+      border-radius: 18px;
       overflow: hidden;
       border: 1px solid rgba(255, 133, 162, 0.25);
       box-shadow: 0 10px 32px rgba(0, 0, 0, 0.75), 0 0 20px rgba(255, 133, 162, 0.08);
       position: relative;
       cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
       transform: translateZ(0);
-      /* 60fps hardware acceleration */
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
     }
 
-    /* Initial Frosted Blur */
+    /* Individual Media Blur (Default State) */
+    .media-item-wrapper img,
+    .media-item-wrapper video,
     .media-card img,
     .media-card video {
       display: block;
       width: 100%;
       height: auto;
       max-height: 78dvh;
-      min-height: 260px;
+      min-height: 240px;
       object-fit: cover;
       background: #000;
-      border-radius: 21px;
+      border-radius: 17px;
       pointer-events: none;
-      filter: blur(30px);
-      transform: translateZ(0) scale(1.08);
+      filter: blur(25px);
+      transform: scale(1.05); /* prevents blur edges clipping */
       will-change: filter, transform;
       transition: filter 0.4s ease, transform 0.4s ease;
     }
 
-    /* Revealed Clear State */
+    /* Revealed / Unblurred State */
+    .media-item-wrapper.revealed img,
+    .media-item-wrapper.revealed video,
     .media-card.revealed img,
     .media-card.revealed video {
       filter: blur(0px) !important;
-      transform: translateZ(0) scale(1) !important;
+      transform: scale(1) !important;
     }
 
-    /* Rose-Tinted Telegram Frosted Shimmer Overlay */
+    /* Media Overlay Badge (Centered Tap-to-Unblur / Telegram Spoiler) */
+    .media-item-overlay,
     .telegram-spoiler-overlay {
       position: absolute;
       inset: 0;
@@ -826,74 +841,62 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(110deg,
-          rgba(255, 133, 162, 0.04) 0%,
-          rgba(255, 255, 255, 0.12) 30%,
-          rgba(255, 133, 162, 0.22) 50%,
-          rgba(255, 255, 255, 0.12) 70%,
-          rgba(255, 133, 162, 0.04) 100%);
-      background-size: 200% 100%;
-      animation: shimmer 2.5s infinite linear;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      transition: opacity 0.4s ease, visibility 0.4s ease;
+      background: rgba(18, 9, 20, 0.35);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+      pointer-events: none;
       touch-action: manipulation;
     }
 
-    @keyframes shimmer {
-      0% {
-        background-position: -200% 0;
-      }
-
-      100% {
-        background-position: 200% 0;
-      }
+    /* Smoothly hide badge when revealed */
+    .media-item-wrapper.revealed .media-item-overlay,
+    .media-item-wrapper.revealed .telegram-spoiler-overlay,
+    .media-card.revealed .media-item-overlay,
+    .media-card.revealed .telegram-spoiler-overlay {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
     }
 
-    /* Centered Glassmorphism Unlock Badge with Glowing Rose-Gold Ring */
+    /* Centered Glassmorphism Unlock Badge */
+    .unblur-badge-content,
     .unlock-badge {
-      display: flex;
-      flex-direction: column;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.35rem;
-      width: 110px;
-      height: 110px;
-      border-radius: 50%;
-      background: rgba(28, 14, 30, 0.78);
+      gap: 0.5rem;
+      padding: 0.75rem 1.35rem;
+      border-radius: 9999px;
+      background: rgba(26, 14, 28, 0.85);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1.5px solid rgba(255, 133, 162, 0.5);
-      box-shadow: 0 0 30px rgba(255, 133, 162, 0.35), inset 0 0 16px rgba(255, 133, 162, 0.2);
-      transform: scale(1);
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 25px rgba(255, 133, 162, 0.35);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
       pointer-events: none;
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
+    .media-item-wrapper:active .unblur-badge-content,
     .media-card:active .unlock-badge {
-      transform: scale(0.92);
-      box-shadow: 0 0 40px rgba(255, 133, 162, 0.55);
+      transform: scale(0.94);
+      box-shadow: 0 0 35px rgba(255, 133, 162, 0.5);
     }
 
+    .unblur-badge-icon,
     .unlock-icon {
-      font-size: 2.1rem;
-      filter: drop-shadow(0 0 10px rgba(255, 117, 140, 0.8));
-      animation: sparkPulse 1.3s infinite alternate ease-in-out;
+      font-size: 1.25rem;
+      filter: drop-shadow(0 0 8px rgba(255, 117, 140, 0.8));
     }
 
-    @keyframes sparkPulse {
-      from {
-        transform: scale(0.92);
-      }
-
-      to {
-        transform: scale(1.08);
-      }
-    }
-
+    .unblur-badge-text,
     .unlock-text {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.72rem;
+      font-size: 0.82rem;
       font-weight: 800;
       letter-spacing: 0.5px;
       color: #ffffff;
@@ -1245,13 +1248,10 @@
     // =========================================================================
     const BACKEND_URL = 'https://private-vault-k0sz.onrender.com';
 
-    // Security & Gesture Protections
+    // Security Protections (allowing free natural scroll & mouse-wheel)
     document.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('dragstart', (e) => e.preventDefault());
     document.addEventListener('selectstart', (e) => e.preventDefault());
-    document.addEventListener('gesturestart', (e) => e.preventDefault());
-    document.addEventListener('gesturechange', (e) => e.preventDefault());
-    document.addEventListener('gestureend', (e) => e.preventDefault());
 
     document.addEventListener('keydown', (e) => {
       if (
@@ -1591,12 +1591,12 @@
         return;
       }
 
-      // 2. Not expired yet: Render with Telegram spoiler frosted shimmer blur
+      // 2. Not expired yet: Render with Individual Tap-to-Unblur Media Cards
       const cardMediaCards = [];
 
       for (const item of items) {
         const mediaCard = document.createElement('div');
-        mediaCard.className = 'media-card';
+        mediaCard.className = 'media-card media-item-wrapper';
         cardMediaCards.push(mediaCard);
 
         try {
@@ -1625,113 +1625,109 @@
             mediaCard.appendChild(img);
           }
 
-          // Telegram Frosted Shimmer Overlay with Circular Unlock Badge
+          // Centered Tap-to-View / Unblur Overlay Badge with Eye Icon
           const spoilerOverlay = document.createElement('div');
-          spoilerOverlay.className = 'telegram-spoiler-overlay';
+          spoilerOverlay.className = 'media-item-overlay telegram-spoiler-overlay';
           spoilerOverlay.innerHTML = `
-            <div class="unlock-badge">
-              <span class="unlock-icon">✨</span>
-              <span class="unlock-text">Tap to view</span>
+            <div class="unblur-badge-content unlock-badge">
+              <span class="unblur-badge-icon unlock-icon">👁️</span>
+              <span class="unblur-badge-text unlock-text">Tap to view</span>
             </div>
           `;
           mediaCard.appendChild(spoilerOverlay);
 
-          // Tap-to-Reveal Handler
-          const handleReveal = function () {
-            if (mediaCard.classList.contains('revealed') || mediaCard.classList.contains('expired-locked')) return;
-            isRevealed = true;
+          // Individual Tap-to-Reveal / Unblur Handler
+          const handleItemClick = function () {
+            if (mediaCard.classList.contains('expired-locked')) return;
 
-            // Reveal all media cards in this sub-bundle
-            cardMediaCards.forEach(mc => {
-              mc.classList.add('revealed');
-              const ov = mc.querySelector('.telegram-spoiler-overlay');
-              if (ov) {
-                ov.style.opacity = '0';
-                ov.style.pointerEvents = 'none';
-                setTimeout(() => ov.remove(), 400);
-              }
-              const v = mc.querySelector('video');
-              if (v) v.play().catch(() => { });
-            });
+            // Start countdown timer on first unblur in Free View-Once sub-bundle
+            if (!isRevealed) {
+              isRevealed = true;
+              timerIcon.textContent = '⏱️';
+              timerPill.classList.add('active-countdown');
 
-            timerIcon.textContent = '⏱️';
-            timerPill.classList.add('active-countdown');
+              // Start countdown
+              startCountdown(
+                timerDuration,
+                null,
+                // When remaining <= 0 (Timer Expiry):
+                () => {
+                  // a) Immediately stop all video playbacks: video.pause()
+                  const videos = card.querySelectorAll('video');
+                  videos.forEach(v => {
+                    try { v.pause(); } catch (e) { }
+                  });
 
-            // Start countdown
-            startCountdown(
-              timerDuration,
-              null,
-              // When remaining <= 0 (Timer Expiry):
-              () => {
-                // a) Immediately stop all video playbacks: video.pause()
-                const videos = card.querySelectorAll('video');
-                videos.forEach(v => {
-                  try { v.pause(); } catch (e) { }
-                });
+                  // b) Instantly add blur CSS class to all images and videos within that sub-bundle card:
+                  const mediaElems = card.querySelectorAll('img, video');
+                  mediaElems.forEach(el => {
+                    el.style.setProperty('filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
+                    el.style.setProperty('-webkit-filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
+                    el.style.setProperty('pointer-events', 'none', 'important');
+                    el.style.setProperty('transform', 'scale(1.05)', 'important');
+                  });
 
-                // b) Instantly add blur CSS class to all images and videos within that sub-bundle card:
-                //    filter: blur(35px) brightness(0.4) saturate(140%);
-                //    pointer-events: none;
-                //    transform: scale(1.05);
-                const mediaElems = card.querySelectorAll('img, video');
-                mediaElems.forEach(el => {
-                  el.style.setProperty('filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
-                  el.style.setProperty('-webkit-filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
-                  el.style.setProperty('pointer-events', 'none', 'important');
-                  el.style.setProperty('transform', 'scale(1.05)', 'important');
-                });
+                  // Lock all media cards and prevent further clicks
+                  cardMediaCards.forEach(mc => {
+                    mc.classList.remove('revealed');
+                    mc.classList.add('expired-locked');
+                    mc.style.pointerEvents = 'none';
 
-                // d) Remove any tap-to-reveal listeners so the user cannot click to unblur again
-                cardMediaCards.forEach(mc => {
-                  mc.classList.remove('revealed');
-                  mc.classList.add('expired-locked');
-                  mc.style.pointerEvents = 'none';
-                  mc.removeEventListener('click', handleReveal);
-                  mc.onclick = null;
+                    if (!mc.querySelector('.media-card-expired-overlay')) {
+                      const expiredOverlay = document.createElement('div');
+                      expiredOverlay.className = 'media-card-expired-overlay';
+                      expiredOverlay.innerHTML = `
+                        <div class="expired-badge">
+                          <span>🔒</span> ACCESS EXPIRED
+                        </div>
+                      `;
+                      mc.appendChild(expiredOverlay);
+                    }
+                  });
 
-                  if (!mc.querySelector('.media-card-expired-overlay')) {
-                    const expiredOverlay = document.createElement('div');
-                    expiredOverlay.className = 'media-card-expired-overlay';
-                    expiredOverlay.innerHTML = `
-                      <div class="expired-badge">
-                        <span>🔒</span> ACCESS EXPIRED
-                      </div>
-                    `;
-                    mc.appendChild(expiredOverlay);
+                  // c) Wipe all in-memory Blob references via URL.revokeObjectURL() so raw files cannot be retrieved
+                  activeBlobUrls.forEach(url => {
+                    try { URL.revokeObjectURL(url); } catch (e) { }
+                  });
+                  activeBlobUrls = [];
+
+                  // Update sub-bundle status chip & top timer pill
+                  if (chip) {
+                    chip.className = 'subbundle-status-chip chip-free';
+                    chip.innerHTML = '<span>🔒</span> Expired';
                   }
-                });
+                  timerDigits.textContent = '00:00';
+                  timerPill.classList.remove('warning', 'active-countdown');
+                  timerPill.classList.add('expired');
 
-                // c) Wipe all in-memory Blob references via URL.revokeObjectURL() so raw files cannot be retrieved
-                activeBlobUrls.forEach(url => {
-                  try { URL.revokeObjectURL(url); } catch (e) { }
-                });
-                activeBlobUrls = [];
+                  // Mark expired on backend
+                  const clientFingerprint = generateClientFingerprint();
+                  fetch(`${activeBackendUrl}/api/expire-subbundle/${encodeURIComponent(bundleId)}/${encodeURIComponent(subBundle.id)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId: currentUserId, clientFingerprint })
+                  }).catch(() => { });
 
-                // Update sub-bundle status chip & top timer pill
-                if (chip) {
-                  chip.className = 'subbundle-status-chip chip-free';
-                  chip.innerHTML = '<span>🔒</span> Expired';
+                  // e) Smoothly display the locked Paywall overlay containing Full Access and Join TG Private buttons
+                  document.body.classList.remove('screen-shield-active');
+                  paywall.classList.add('active');
                 }
-                timerDigits.textContent = '00:00';
-                timerPill.classList.remove('warning', 'active-countdown');
-                timerPill.classList.add('expired');
+              );
+            }
 
-                // Mark expired on backend
-                const clientFingerprint = generateClientFingerprint();
-                fetch(`${activeBackendUrl}/api/expire-subbundle/${encodeURIComponent(bundleId)}/${encodeURIComponent(subBundle.id)}`, {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ userId: currentUserId, clientFingerprint })
-                }).catch(() => { });
-
-                // e) Smoothly display the locked Paywall overlay containing Full Access and Join TG Private buttons
-                document.body.classList.remove('screen-shield-active');
-                paywall.classList.add('active');
+            // Toggle individual revealed state
+            const isNowRevealed = mediaCard.classList.toggle('revealed');
+            const video = mediaCard.querySelector('video');
+            if (video) {
+              if (isNowRevealed) {
+                video.play().catch(() => { });
+              } else {
+                video.pause();
               }
-            );
+            }
           };
 
-          mediaCard.addEventListener('click', handleReveal);
+          mediaCard.addEventListener('click', handleItemClick);
           body.appendChild(mediaCard);
         } catch (err) {
           console.error('Error rendering media item blob:', err);
@@ -1768,7 +1764,7 @@
 
         for (const item of subBundle.items) {
           const mediaCard = document.createElement('div');
-          mediaCard.className = 'media-card revealed';
+          mediaCard.className = 'media-card media-item-wrapper revealed';
 
           try {
             const blob = await base64DataUrlToBlob(item.data);
@@ -1796,6 +1792,30 @@
               img.setAttribute('ondragstart', 'return false;');
               mediaCard.appendChild(img);
             }
+
+            // Tap-to-toggle overlay badge
+            const spoilerOverlay = document.createElement('div');
+            spoilerOverlay.className = 'media-item-overlay telegram-spoiler-overlay';
+            spoilerOverlay.innerHTML = `
+              <div class="unblur-badge-content unlock-badge">
+                <span class="unblur-badge-icon unlock-icon">👁️</span>
+                <span class="unblur-badge-text unlock-text">Tap to view</span>
+              </div>
+            `;
+            mediaCard.appendChild(spoilerOverlay);
+
+            // Tap-to-toggle unblur/blur
+            mediaCard.addEventListener('click', () => {
+              const isNowRevealed = mediaCard.classList.toggle('revealed');
+              const video = mediaCard.querySelector('video');
+              if (video) {
+                if (isNowRevealed) {
+                  video.play().catch(() => { });
+                } else {
+                  video.pause();
+                }
+              }
+            });
 
             body.appendChild(mediaCard);
           } catch (e) {
