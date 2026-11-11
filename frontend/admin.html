@@ -4,11 +4,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Private Vault // Admin Console</title>
+  <title>Private Vault // PC Creator Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
     rel="stylesheet">
 
   <style>
@@ -16,10 +16,10 @@
       --bg-base: #0b0c10;
       --bg-sidebar: #0e0f14;
       --bg-card: #14151a;
-      --bg-card-hover: #181920;
+      --bg-card-hover: #181a22;
       --bg-input: #0f1015;
       --border-subtle: rgba(255, 255, 255, 0.07);
-      --border-focus: rgba(59, 130, 246, 0.5);
+      --border-focus: rgba(59, 130, 246, 0.55);
       --text-main: #ffffff;
       --text-muted: #8b8f9e;
       --text-dim: #5c6070;
@@ -27,6 +27,8 @@
       --accent-blue-glow: rgba(59, 130, 246, 0.25);
       --accent-green: #10b981;
       --accent-green-glow: rgba(16, 185, 129, 0.25);
+      --accent-pink: #ff758c;
+      --accent-pink-glow: rgba(255, 117, 140, 0.28);
       --accent-amber: #f59e0b;
       --accent-rose: #f43f5e;
       --radius-card: 20px;
@@ -163,7 +165,7 @@
       color: #ffffff;
       border: none;
       border-radius: 14px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: inherit;
       font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
@@ -180,21 +182,15 @@
       box-shadow: 0 12px 30px rgba(59, 130, 246, 0.45);
     }
 
-    .btn-auth-unlock:active {
-      transform: translateY(0);
-    }
-
     .auth-error {
       color: var(--accent-rose);
       font-size: 0.82rem;
       font-weight: 600;
-      min-height: 1.2rem;
-      margin-top: 0.2rem;
       display: none;
     }
 
     /* =========================================================================
-       2. PC DASHBOARD WORKSPACE (BENTO GRID UI)
+       2. PC BENTO DASHBOARD APPLICATION
        ========================================================================= */
     #dashboardApp {
       display: flex;
@@ -232,7 +228,7 @@
       width: 44px;
       height: 44px;
       border-radius: 14px;
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(16, 185, 129, 0.2));
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(255, 117, 140, 0.2));
       border: 1px solid rgba(59, 130, 246, 0.35);
       display: flex;
       align-items: center;
@@ -240,7 +236,6 @@
       font-size: 1.35rem;
       color: #fff;
       box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
-      cursor: pointer;
     }
 
     .sidebar-nav {
@@ -326,7 +321,7 @@
       border-color: rgba(244, 63, 94, 0.25);
     }
 
-    /* Main Dashboard Area */
+    /* Main Content Area */
     .app-main {
       flex: 1;
       display: flex;
@@ -348,12 +343,6 @@
       position: sticky;
       top: 0;
       z-index: 90;
-    }
-
-    .header-greeting {
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
     }
 
     .header-title-row {
@@ -432,7 +421,7 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      background: linear-gradient(135deg, #3b82f6, #ec4899);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -450,7 +439,7 @@
     /* Bento Container Layout */
     .bento-workspace {
       padding: 2.25rem;
-      max-width: 1440px;
+      max-width: 1540px;
       width: 100%;
       margin: 0 auto;
       display: flex;
@@ -458,7 +447,7 @@
       gap: 1.75rem;
     }
 
-    /* Top Stats Row */
+    /* Top Stats Row (4 Columns) */
     .stats-bento-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -473,8 +462,6 @@
       display: flex;
       flex-direction: column;
       gap: 0.6rem;
-      position: relative;
-      overflow: hidden;
       transition: var(--transition-smooth);
     }
 
@@ -495,18 +482,14 @@
       letter-spacing: 0.5px;
     }
 
-    .stat-icon {
-      font-size: 1.1rem;
-    }
-
     .stat-value {
-      font-size: 1.65rem;
+      font-size: 1.5rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: #ffffff;
-      display: flex;
-      align-items: baseline;
-      gap: 0.4rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .stat-subtext {
@@ -514,33 +497,16 @@
       color: var(--text-dim);
     }
 
-    .stat-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3rem;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 0.15rem 0.5rem;
-      border-radius: var(--radius-pill);
-    }
-
-    .stat-badge.blue {
-      background: rgba(59, 130, 246, 0.12);
-      color: #60a5fa;
-      border: 1px solid rgba(59, 130, 246, 0.25);
-    }
-
-    .stat-badge.green {
-      background: rgba(16, 185, 129, 0.12);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.25);
-    }
-
-    /* Main Multi-Column Bento Grid Workspace */
+    /* =========================================================================
+       3-COLUMN PC BENTO WORKSPACE
+       Card 1 (Left): Model Profile Management
+       Card 2 (Center): Bundle Studio & Multi-Media Drops
+       Card 3 (Right): Global Geo-CPA & Analytics
+       ========================================================================= */
     .main-bento-grid {
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 1.75rem;
+      grid-template-columns: 1fr 1.35fr 1.15fr;
+      gap: 1.5rem;
       align-items: start;
     }
 
@@ -548,12 +514,12 @@
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-card);
-      padding: 1.85rem;
+      padding: 1.75rem;
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
+      gap: 1.4rem;
       position: relative;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
 
     .bento-card-header {
@@ -561,7 +527,7 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border-subtle);
-      padding-bottom: 1.15rem;
+      padding-bottom: 1.1rem;
     }
 
     .bento-card-title-group {
@@ -583,26 +549,26 @@
     }
 
     .bento-card-title {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 700;
       letter-spacing: -0.01em;
     }
 
     .bento-card-desc {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
       margin-top: 0.15rem;
     }
 
-    /* Form Fields & Controls */
+    /* Form Fields */
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
 
     .form-label {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: #e2e8f0;
       display: flex;
@@ -611,28 +577,36 @@
     }
 
     .form-label-hint {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 500;
       color: var(--text-muted);
     }
 
     .form-input,
-    .form-select {
+    .form-select,
+    .form-textarea {
       width: 100%;
-      height: 46px;
+      height: 44px;
       background: var(--bg-input);
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
-      padding: 0 1rem;
+      padding: 0 0.95rem;
       color: #ffffff;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       outline: none;
       transition: var(--transition-smooth);
     }
 
+    .form-textarea {
+      height: 70px;
+      padding: 0.65rem 0.95rem;
+      resize: vertical;
+    }
+
     .form-input:focus,
-    .form-select:focus {
+    .form-select:focus,
+    .form-textarea:focus {
       border-color: var(--accent-blue);
       box-shadow: 0 0 0 3px var(--accent-blue-glow);
     }
@@ -642,21 +616,176 @@
       color: #fff;
     }
 
-    /* Drag and Drop Upload Zone */
+    /* =========================================================================
+       CARD 1: MODEL PROFILE MANAGEMENT STYLES
+       ========================================================================= */
+    .avatar-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1.1rem;
+    }
+
+    .avatar-circle-wrap {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: linear-gradient(135deg, #ff758c, #3b82f6);
+      box-shadow: 0 0 20px rgba(255, 117, 140, 0.35);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .avatar-circle-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #120914;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-circle-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .avatar-circle-icon {
+      font-size: 1.8rem;
+    }
+
+    .avatar-upload-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      flex: 1;
+    }
+
+    .btn-avatar-upload {
+      height: 34px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-avatar-upload:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Mini Live Topbar Preview */
+    .mini-preview-card {
+      background: rgba(18, 9, 20, 0.85);
+      border: 1px solid rgba(255, 133, 162, 0.25);
+      border-radius: 14px;
+      padding: 0.75rem 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mini-profile-info {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .mini-avatar-thumb {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff758c, #f7a8b8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 1.1rem;
+    }
+
+    .mini-name-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .mini-bio-subtext {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       CARD 2: BUNDLE STUDIO & MULTI-MEDIA DROPS
+       ========================================================================= */
+    /* Sub-Bundle Type Tabs */
+    .bundle-type-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.35rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .bundle-type-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.55rem 0.3rem;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: var(--transition-smooth);
+      white-space: nowrap;
+    }
+
+    .bundle-type-tab.active {
+      background: var(--bg-card);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .bundle-type-tab.tab-free.active { color: #f472b6; }
+    .bundle-type-tab.tab-share.active { color: #38bdf8; }
+    .bundle-type-tab.tab-cpa.active { color: #fbbf24; }
+
+    /* Drag & Drop Upload Zone */
     .upload-zone {
       border: 2px dashed rgba(255, 255, 255, 0.14);
       border-radius: 16px;
-      padding: 2.2rem 1.5rem;
+      padding: 1.6rem 1.2rem;
       text-align: center;
-      background: rgba(255, 255, 255, 0.01);
+      background: rgba(255, 255, 255, 0.015);
       cursor: pointer;
       transition: var(--transition-smooth);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.65rem;
-      position: relative;
+      gap: 0.5rem;
     }
 
     .upload-zone:hover,
@@ -667,173 +796,194 @@
     }
 
     .upload-icon {
-      font-size: 2.2rem;
+      font-size: 1.85rem;
       color: var(--accent-blue);
-      filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.3));
     }
 
     .upload-title {
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: #fff;
     }
 
     .upload-subtitle {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      max-width: 380px;
-      line-height: 1.4;
-    }
-
-    .format-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      justify-content: center;
-      margin-top: 0.4rem;
-    }
-
-    .format-chip {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: #94a3b8;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border-subtle);
-      padding: 0.15rem 0.5rem;
-      border-radius: 6px;
-    }
-
-    /* File Previews List */
-    .file-preview-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      max-height: 220px;
-      overflow-y: auto;
-      margin-top: -0.25rem;
-    }
-
-    .file-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.65rem 0.95rem;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      font-size: 0.82rem;
-    }
-
-    .file-item-left {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      min-width: 0;
-    }
-
-    .file-item-icon {
-      font-size: 1.25rem;
-    }
-
-    .file-item-name {
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 260px;
-    }
-
-    .file-item-size {
       font-size: 0.74rem;
       color: var(--text-muted);
+      line-height: 1.35;
     }
 
-    .btn-remove-file {
-      background: transparent;
+    /* Media Thumbnails Grid */
+    .media-thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+      gap: 0.65rem;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .media-thumb-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: #000;
+    }
+
+    .media-thumb-card img,
+    .media-thumb-card video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .media-thumb-badge {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      background: rgba(0, 0, 0, 0.75);
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .btn-thumb-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.8);
       border: none;
-      color: var(--text-dim);
+      color: #fff;
+      font-size: 0.75rem;
       cursor: pointer;
-      font-size: 1rem;
-      padding: 0.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       transition: var(--transition-smooth);
     }
 
-    .btn-remove-file:hover {
-      color: var(--accent-rose);
+    .btn-thumb-remove:hover {
+      background: var(--accent-rose);
     }
 
-    /* Primary Actions */
-    .btn-primary {
+    /* Staged Sub-Bundles List */
+    .staged-subbundles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .staged-sb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 0.85rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      font-size: 0.8rem;
+    }
+
+    .staged-sb-title {
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .staged-sb-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .btn-stage-add {
+      height: 38px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed var(--border-subtle);
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: var(--transition-smooth);
+    }
+
+    .btn-stage-add:hover {
+      border-color: var(--accent-blue);
+      color: #fff;
+      background: rgba(59, 130, 246, 0.05);
+    }
+
+    /* Action Buttons */
+    .btn-publish-main {
       width: 100%;
-      height: 52px;
+      height: 50px;
       background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
       color: #ffffff;
       border: none;
       border-radius: 14px;
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 800;
-      letter-spacing: 0.01em;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.6rem;
+      gap: 0.5rem;
       box-shadow: 0 8px 25px rgba(59, 130, 246, 0.35);
       transition: var(--transition-smooth);
     }
 
-    .btn-primary:hover {
+    .btn-publish-main:hover {
       box-shadow: 0 12px 30px rgba(59, 130, 246, 0.5);
       transform: translateY(-1px);
-    }
-
-    .btn-primary:active {
-      transform: translateY(0);
-    }
-
-    .btn-success {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35);
-    }
-
-    .btn-success:hover {
-      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.5);
     }
 
     /* Bundle Generated Output Card */
     .result-box {
       background: rgba(16, 185, 129, 0.05);
-      border: 1px solid rgba(16, 185, 129, 0.3);
+      border: 1px solid rgba(16, 185, 129, 0.35);
       border-radius: 16px;
-      padding: 1.4rem;
+      padding: 1.25rem;
       display: none;
       flex-direction: column;
-      gap: 1rem;
+      gap: 0.85rem;
       animation: fadeIn 0.35s ease;
     }
 
     .result-header {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.5rem;
       color: #34d399;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
     }
 
     .result-input-group {
       display: flex;
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
 
     .result-link-input {
       flex: 1;
-      height: 44px;
+      height: 42px;
       background: var(--bg-input);
       border: 1px solid rgba(16, 185, 129, 0.35);
       border-radius: 10px;
-      padding: 0 0.9rem;
+      padding: 0 0.85rem;
       color: #fff;
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.82rem;
@@ -841,8 +991,8 @@
     }
 
     .btn-copy {
-      height: 44px;
-      padding: 0 1.25rem;
+      height: 42px;
+      padding: 0 1.15rem;
       background: #10b981;
       border: none;
       border-radius: 10px;
@@ -852,7 +1002,7 @@
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.35rem;
       transition: var(--transition-smooth);
     }
 
@@ -862,23 +1012,23 @@
 
     .result-actions {
       display: flex;
-      gap: 0.75rem;
+      gap: 0.55rem;
     }
 
     .btn-action-outline {
       flex: 1;
-      height: 40px;
+      height: 38px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
       color: #ffffff;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       text-decoration: none;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
+      gap: 0.35rem;
       transition: var(--transition-smooth);
     }
 
@@ -888,28 +1038,21 @@
     }
 
     /* =========================================================================
-       3. GLOBAL GEO-CPA MANAGER STYLES
+       CARD 3: GLOBAL GEO-CPA MANAGER & ANALYTICS
        ========================================================================= */
-    .cpa-rules-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
     .add-rule-panel {
       background: rgba(255, 255, 255, 0.02);
       border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 1.25rem;
+      border-radius: 14px;
+      padding: 1rem;
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 0.65rem;
     }
 
     .add-rule-row {
-      display: grid;
-      grid-template-columns: 140px 1fr auto;
-      gap: 0.65rem;
+      display: flex;
+      gap: 0.5rem;
       align-items: center;
     }
 
@@ -919,35 +1062,36 @@
       font-family: 'JetBrains Mono', monospace;
       font-weight: 700;
       letter-spacing: 1px;
+      width: 75px;
+      flex-shrink: 0;
     }
 
     .btn-add-rule {
-      height: 46px;
-      padding: 0 1.2rem;
+      height: 44px;
+      padding: 0 1rem;
       background: rgba(59, 130, 246, 0.15);
       border: 1px solid rgba(59, 130, 246, 0.35);
       color: #60a5fa;
       border-radius: 12px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 0.4rem;
+      gap: 0.3rem;
       white-space: nowrap;
       transition: var(--transition-smooth);
     }
 
     .btn-add-rule:hover {
       background: rgba(59, 130, 246, 0.25);
-      border-color: var(--accent-blue);
     }
 
     .rules-list-container {
       display: flex;
       flex-direction: column;
-      gap: 0.65rem;
-      max-height: 380px;
+      gap: 0.55rem;
+      max-height: 200px;
       overflow-y: auto;
     }
 
@@ -955,41 +1099,36 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0.75rem 1rem;
+      padding: 0.65rem 0.85rem;
       background: rgba(255, 255, 255, 0.025);
       border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      transition: var(--transition-smooth);
-    }
-
-    .rule-item-row:hover {
-      background: rgba(255, 255, 255, 0.045);
-      border-color: rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      font-size: 0.8rem;
     }
 
     .rule-country-badge {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.4rem;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: #fff;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border-subtle);
-      padding: 0.25rem 0.6rem;
-      border-radius: 8px;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
       flex-shrink: 0;
     }
 
     .rule-link-text {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin: 0 0.85rem;
+      margin: 0 0.65rem;
       flex: 1;
     }
 
@@ -997,25 +1136,78 @@
       background: transparent;
       border: none;
       color: var(--text-dim);
-      font-size: 1.1rem;
+      font-size: 1rem;
       cursor: pointer;
-      padding: 0.2rem 0.4rem;
-      border-radius: 6px;
-      transition: var(--transition-smooth);
+      padding: 0.2rem;
     }
 
     .btn-delete-rule:hover {
       color: var(--accent-rose);
-      background: rgba(244, 63, 94, 0.1);
     }
 
-    .empty-rules-placeholder {
-      padding: 2rem 1rem;
-      text-align: center;
-      color: var(--text-dim);
-      font-size: 0.84rem;
-      border: 1px dashed rgba(255, 255, 255, 0.08);
+    .btn-save-geo {
+      width: 100%;
+      height: 46px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      border: none;
       border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+      transition: var(--transition-smooth);
+    }
+
+    .btn-save-geo:hover {
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.45);
+    }
+
+    /* Analytics Card */
+    .analytics-box {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .analytics-input-row {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .stats-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      display: none;
+    }
+
+    .stats-metric-cell {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.65rem 0.5rem;
+      text-align: center;
+    }
+
+    .stats-metric-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .stats-metric-lbl {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-top: 0.15rem;
     }
 
     /* Toast Notification */
@@ -1031,7 +1223,7 @@
       border-radius: var(--radius-pill);
       font-size: 0.88rem;
       font-weight: 700;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(59, 130, 246, 0.2);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
       display: flex;
       align-items: center;
       gap: 0.6rem;
@@ -1049,7 +1241,6 @@
 
     .toast-pill.success {
       border-color: rgba(16, 185, 129, 0.4);
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 20px rgba(16, 185, 129, 0.25);
     }
 
     @keyframes fadeIn {
@@ -1057,13 +1248,28 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Responsive adjustments */
-    @media (max-width: 1080px) {
+    /* Responsive */
+    @media (max-width: 1280px) {
       .main-bento-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
       }
       .stats-bento-grid {
         grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 860px) {
+      .main-bento-grid {
+        grid-template-columns: 1fr;
+      }
+      .app-sidebar {
+        display: none;
+      }
+      .app-header {
+        padding: 0 1.25rem;
+      }
+      .bento-workspace {
+        padding: 1.25rem;
       }
     }
   </style>
@@ -1078,7 +1284,7 @@
     <div class="auth-card">
       <div class="auth-icon-wrap">🔒</div>
       <h2 class="auth-title">Private Vault Console</h2>
-      <p class="auth-subtitle">Enter your 6-digit administrator passcode to unlock the dashboard and manage media drops.</p>
+      <p class="auth-subtitle">Enter your 6-digit administrator passcode to unlock the dashboard and manage creator drops.</p>
 
       <form class="auth-form" id="authForm" onsubmit="event.preventDefault(); verifyPasscode();">
         <input type="password" id="passcodeInput" class="auth-input" maxlength="12" placeholder="••••••" autofocus autocomplete="current-password">
@@ -1102,13 +1308,16 @@
       </div>
 
       <nav class="sidebar-nav">
-        <button class="sidebar-nav-btn active" data-tooltip="Dashboard Overview" onclick="scrollToSection('statsSection')">
+        <button class="sidebar-nav-btn active" data-tooltip="Overview" onclick="scrollToSection('statsSection')">
           <span>📊</span>
         </button>
-        <button class="sidebar-nav-btn" data-tooltip="Create Media Drop" onclick="scrollToSection('createBundleCard')">
+        <button class="sidebar-nav-btn" data-tooltip="Model Profile" onclick="scrollToSection('modelProfileCard')">
+          <span>🌸</span>
+        </button>
+        <button class="sidebar-nav-btn" data-tooltip="Bundle Studio" onclick="scrollToSection('bundleStudioCard')">
           <span>⚡</span>
         </button>
-        <button class="sidebar-nav-btn" data-tooltip="Global Geo-Targeting" onclick="scrollToSection('geoCpaCard')">
+        <button class="sidebar-nav-btn" data-tooltip="Geo CPA Manager" onclick="scrollToSection('geoCpaCard')">
           <span>🌍</span>
         </button>
         <a href="https://emilylive.me" target="_blank" rel="noopener noreferrer" class="sidebar-nav-btn" data-tooltip="Open Live Domain">
@@ -1126,11 +1335,9 @@
 
       <!-- Top Header Navigation Bar -->
       <header class="app-header">
-        <div class="header-greeting">
-          <div class="header-title-row">
-            <h1 class="header-title">Hello, Admin 👋</h1>
-            <span class="header-date-badge" id="currentDateDisplay">Today</span>
-          </div>
+        <div class="header-title-row">
+          <h1 class="header-title">Hello, Admin 👋</h1>
+          <span class="header-date-badge" id="currentDateDisplay">Today</span>
         </div>
 
         <div class="header-right">
@@ -1142,144 +1349,298 @@
 
           <!-- Profile Pill -->
           <div class="admin-profile-pill">
-            <div class="admin-avatar">A</div>
-            <span class="admin-label">Console</span>
+            <div class="admin-avatar" id="headerAvatarIcon">🌸</div>
+            <span class="admin-label" id="headerModelName">Mia Rose ✨</span>
           </div>
         </div>
       </header>
 
-      <!-- Bento Grid Content Workspace -->
+      <!-- Bento Workspace Container -->
       <div class="bento-workspace">
 
-        <!-- 4-Column Key Metrics Bar -->
+        <!-- Top 4-Column Key Metrics Bar -->
         <section class="stats-bento-grid" id="statsSection">
-          <!-- Metric 1: Latest Bundle -->
+          <div class="stat-card">
+            <div class="stat-header">
+              <span>Active Model Persona</span>
+              <span>🌸</span>
+            </div>
+            <div class="stat-value" id="statModelName">Mia Rose ✨</div>
+            <div class="stat-subtext" id="statModelBio">VIP Exclusive • Single-View</div>
+          </div>
+
           <div class="stat-card">
             <div class="stat-header">
               <span>Latest Active Bundle</span>
-              <span class="stat-icon">📦</span>
+              <span>📦</span>
             </div>
-            <div class="stat-value" id="statLatestBundleId">Loading...</div>
-            <div class="stat-subtext" id="statLatestBundleSubtext">Checking active Redis token</div>
+            <div class="stat-value" id="statLatestBundleId" style="font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; color: #60a5fa;">Loading...</div>
+            <div class="stat-subtext" id="statLatestBundleSubtext">Auto-Redirect Target</div>
           </div>
 
-          <!-- Metric 2: Geo-Targeting Rules -->
           <div class="stat-card">
             <div class="stat-header">
               <span>Geo-CPA Routes</span>
-              <span class="stat-icon">🌍</span>
+              <span>🌍</span>
             </div>
             <div class="stat-value" id="statGeoRulesCount">0</div>
             <div class="stat-subtext">Tier-1 Dynamic Country Rules</div>
           </div>
 
-          <!-- Metric 3: Root Domain Status -->
           <div class="stat-card">
             <div class="stat-header">
-              <span>Root Domain Route</span>
-              <span class="stat-icon">🚀</span>
-            </div>
-            <div class="stat-value">emilylive.me</div>
-            <div class="stat-subtext">Auto-Redirects to Latest Drop</div>
-          </div>
-
-          <!-- Metric 4: Media Engine Limits -->
-          <div class="stat-card">
-            <div class="stat-header">
-              <span>Engine Status</span>
-              <span class="stat-icon">🛡️</span>
+              <span>Media Limits</span>
+              <span>🛡️</span>
             </div>
             <div class="stat-value">100 MB</div>
             <div class="stat-subtext">Single-View Ephemeral Sandbox</div>
           </div>
         </section>
 
-        <!-- Main Multi-Column Bento Grid -->
+        <!-- 3-Column Main Bento Grid Workspace -->
         <div class="main-bento-grid">
 
-          <!-- Left Column: Create New Media Bundle -->
-          <section class="bento-card" id="createBundleCard">
+          <!-- =================================================================
+               CARD 1: MODEL PROFILE MANAGEMENT (LEFT COLUMN)
+               ================================================================= -->
+          <section class="bento-card" id="modelProfileCard">
             <div class="bento-card-header">
               <div class="bento-card-title-group">
-                <div class="bento-card-icon">⚡</div>
+                <div class="bento-card-icon">🌸</div>
                 <div>
-                  <h2 class="bento-card-title">Create VIP Media Drop</h2>
-                  <p class="bento-card-desc">Upload photos and videos up to 100MB with view-once countdown security.</p>
+                  <h2 class="bento-card-title">Model Profile</h2>
+                  <p class="bento-card-desc">Configure the active influencer persona, avatar, and bio.</p>
                 </div>
               </div>
             </div>
 
-            <!-- Influencer Brand Details -->
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-              <div class="form-group">
-                <label class="form-label" for="influencerNameInput">
-                  <span>Influencer Brand Name</span>
-                </label>
-                <input type="text" id="influencerNameInput" class="form-input" value="Mia Rose ✨" placeholder="e.g. Emily Rose ✨">
-              </div>
+            <!-- Avatar Preview & Upload -->
+            <div class="form-group">
+              <label class="form-label">
+                <span>Profile Picture / Avatar</span>
+                <span class="form-label-hint">Live Preview Circle</span>
+              </label>
 
-              <div class="form-group">
-                <label class="form-label" for="timerDurationSelect">
-                  <span>View-Once Timer</span>
-                  <span class="form-label-hint">Countdown before blur</span>
-                </label>
-                <select id="timerDurationSelect" class="form-select">
-                  <option value="30">30 Seconds</option>
-                  <option value="60" selected>60 Seconds (1 Minute)</option>
-                  <option value="120">120 Seconds (2 Minutes)</option>
-                  <option value="300">300 Seconds (5 Minutes)</option>
-                </select>
+              <div class="avatar-preview-box">
+                <div class="avatar-circle-wrap">
+                  <div class="avatar-circle-inner">
+                    <img id="avatarPreviewImg" class="avatar-circle-img" alt="Avatar">
+                    <span id="avatarPreviewFallbackIcon" class="avatar-circle-icon">🌸</span>
+                  </div>
+                </div>
+
+                <div class="avatar-upload-btns">
+                  <button type="button" class="btn-avatar-upload" onclick="document.getElementById('avatarFileInput').click()">
+                    <span>📸 Choose Image File</span>
+                  </button>
+                  <input type="file" id="avatarFileInput" accept="image/*" style="display: none;" onchange="handleAvatarFileSelect(event)">
+                  <button type="button" class="btn-avatar-upload" style="color: var(--text-dim);" onclick="removeAvatarImage()">
+                    <span>✕ Remove Avatar</span>
+                  </button>
+                </div>
               </div>
             </div>
 
-            <!-- Fallback Social / Telegram Link -->
+            <!-- Avatar Direct URL Fallback -->
+            <div class="form-group">
+              <label class="form-label" for="influencerAvatarUrlInput">
+                <span>Or Enter Avatar Image URL</span>
+              </label>
+              <input type="url" id="influencerAvatarUrlInput" class="form-input" placeholder="https://example.com/photo.jpg" oninput="handleAvatarUrlInput(event)">
+            </div>
+
+            <!-- Model Name -->
+            <div class="form-group">
+              <label class="form-label" for="influencerNameInput">
+                <span>Model / Creator Name</span>
+              </label>
+              <input type="text" id="influencerNameInput" class="form-input" value="Mia Rose ✨" placeholder="e.g. Mia Rose ✨" oninput="updateLivePreview()">
+            </div>
+
+            <!-- Bio / Subtitle -->
+            <div class="form-group">
+              <label class="form-label" for="influencerBioInput">
+                <span>Status / Subtitle Badge</span>
+                <span class="form-label-hint">Header subtext</span>
+              </label>
+              <input type="text" id="influencerBioInput" class="form-input" value="Active Now 🟢" placeholder="e.g. VIP Exclusive • Single-View" oninput="updateLivePreview()">
+            </div>
+
+            <!-- Telegram Channel Link -->
             <div class="form-group">
               <label class="form-label" for="tgLinkInput">
-                <span>Telegram VIP Channel Invite Link</span>
-                <span class="form-label-hint">Used for button 2 on paywall</span>
+                <span>Telegram VIP Channel Link</span>
               </label>
               <input type="url" id="tgLinkInput" class="form-input" value="https://t.me/your_private_channel" placeholder="https://t.me/your_vip_channel">
             </div>
 
-            <!-- Drag & Drop Upload Zone -->
+            <!-- Live Topbar Mini-Widget Preview -->
             <div class="form-group">
               <label class="form-label">
-                <span>Media Drop Files (Photos & Videos)</span>
-                <span class="form-label-hint" id="totalSizeCounter">0 MB / 100 MB</span>
+                <span>Live View.html Header Preview</span>
               </label>
-
-              <div class="upload-zone" id="dropZone" onclick="document.getElementById('filePickerInput').click();">
-                <div class="upload-icon">☁️</div>
-                <div class="upload-title">Click to browse or drag and drop media files</div>
-                <div class="upload-subtitle">Supports MP4, MOV, MKV, WebM videos & JPEG, PNG, WebP photos up to 100 MB total.</div>
-                <div class="format-chips">
-                  <span class="format-chip">MP4</span>
-                  <span class="format-chip">MOV</span>
-                  <span class="format-chip">MKV</span>
-                  <span class="format-chip">WEBM</span>
-                  <span class="format-chip">JPG</span>
-                  <span class="format-chip">PNG</span>
-                  <span class="format-chip">WEBP</span>
+              <div class="mini-preview-card">
+                <div class="mini-profile-info">
+                  <div class="mini-avatar-thumb">
+                    <img id="miniPreviewAvatarImg" src="" alt="" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                    <span id="miniPreviewFallbackIcon">🌸</span>
+                  </div>
+                  <div>
+                    <div class="mini-name-title">
+                      <span id="miniPreviewName">Mia Rose ✨</span>
+                      <span style="color: #60a5fa; font-size: 0.8rem;">✓</span>
+                    </div>
+                    <div class="mini-bio-subtext" id="miniPreviewBio">Active Now 🟢</div>
+                  </div>
                 </div>
-                <input type="file" id="filePickerInput" multiple accept="image/*,video/*" style="display: none;" onchange="handleFileSelection(event)">
+                <div style="background: rgba(255, 133, 162, 0.15); border: 1px solid rgba(255, 133, 162, 0.4); border-radius: 50px; padding: 0.2rem 0.55rem; font-size: 0.72rem; font-weight: 700; color: #ff85a2;">
+                  🔒 Tap to view
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =================================================================
+               CARD 2: BUNDLE STUDIO & MULTI-MEDIA DROPS (CENTER COLUMN)
+               ================================================================= -->
+          <section class="bento-card" id="bundleStudioCard">
+            <div class="bento-card-header">
+              <div class="bento-card-title-group">
+                <div class="bento-card-icon">⚡</div>
+                <div>
+                  <h2 class="bento-card-title">Bundle Studio</h2>
+                  <p class="bento-card-desc">Stage multi-media drops with View-Once, Viral Share, or CPA locks.</p>
+                </div>
               </div>
             </div>
 
-            <!-- File Preview Queue -->
-            <div class="file-preview-list" id="filePreviewList"></div>
+            <!-- Sub-Bundle Type Tabs -->
+            <div class="form-group">
+              <label class="form-label">
+                <span>Sub-Bundle Mechanism</span>
+                <span class="form-label-hint">Select lock type</span>
+              </label>
+              <div class="bundle-type-tabs">
+                <button type="button" class="bundle-type-tab tab-free active" onclick="switchBundleType('free_view_once')">
+                  🌸 View-Once
+                </button>
+                <button type="button" class="bundle-type-tab tab-share" onclick="switchBundleType('share_unlock')">
+                  🚀 Share-to-Unlock
+                </button>
+                <button type="button" class="bundle-type-tab tab-cpa" onclick="switchBundleType('cpa')">
+                  💎 VIP Chat / CPA
+                </button>
+              </div>
+            </div>
 
-            <!-- Publish Action Button -->
-            <button type="button" id="btnPublishBundle" class="btn-primary" onclick="publishMediaBundle()">
+            <!-- Sub-Bundle Title -->
+            <div class="form-group">
+              <label class="form-label" for="subBundleTitleInput">
+                <span>Sub-Bundle Title</span>
+              </label>
+              <input type="text" id="subBundleTitleInput" class="form-input" value="VIP Midnight Tease 🌙" placeholder="e.g. VIP Midnight Tease 🌙">
+            </div>
+
+            <!-- View-Once Controls (Visible for free_view_once) -->
+            <div id="viewOnceControls" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label" for="timerDurationSelect">
+                  <span>Countdown Timer</span>
+                </label>
+                <select id="timerDurationSelect" class="form-select">
+                  <option value="15">15 Seconds</option>
+                  <option value="30">30 Seconds</option>
+                  <option value="60" selected>60 Seconds (1 Min)</option>
+                  <option value="120">120 Seconds (2 Min)</option>
+                  <option value="300">300 Seconds (5 Min)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">
+                  <span>Expiration Behavior</span>
+                </label>
+                <input type="text" class="form-input" value="Permanent Vanish Blur" disabled style="opacity: 0.6; cursor: not-allowed;">
+              </div>
+            </div>
+
+            <!-- Viral Share Controls (Visible for share_unlock) -->
+            <div id="shareUnlockControls" style="display: none;">
+              <div class="form-group">
+                <label class="form-label" for="shareTargetSelect">
+                  <span>Friend Shares Required to Unlock</span>
+                  <span class="form-label-hint">Viral referral gate</span>
+                </label>
+                <select id="shareTargetSelect" class="form-select">
+                  <option value="1">1 Friend Share</option>
+                  <option value="2">2 Friend Shares</option>
+                  <option value="3" selected>3 Friend Shares</option>
+                  <option value="5">5 Friend Shares</option>
+                  <option value="10">10 Friend Shares</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- CPA Card Controls (Visible for cpa) -->
+            <div id="cpaCardControls" style="display: none; flex-direction: column; gap: 0.6rem;">
+              <div class="form-group">
+                <label class="form-label" for="cpaCardDescInput">
+                  <span>Card Description</span>
+                </label>
+                <input type="text" id="cpaCardDescInput" class="form-input" value="Create a quick free account to start private live video chat now.">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cpaCardBtnTextInput">
+                  <span>Button Text</span>
+                </label>
+                <input type="text" id="cpaCardBtnTextInput" class="form-input" value="Open Free Account & Chat">
+              </div>
+            </div>
+
+            <!-- Media Upload Dropzone (For free_view_once & share_unlock) -->
+            <div id="mediaUploadContainer" class="form-group">
+              <label class="form-label">
+                <span>Media Files (Photos & Videos)</span>
+                <span class="form-label-hint" id="currentBatchSizeCounter">0 MB / 100 MB</span>
+              </label>
+
+              <div class="upload-zone" id="dropZone" onclick="document.getElementById('bundleMediaInput').click();">
+                <div class="upload-icon">☁️</div>
+                <div class="upload-title">Drop photos & videos here or click to browse</div>
+                <div class="upload-subtitle">MP4, MOV, MKV, WebM videos & JPEG, PNG, WebP images up to 100 MB total.</div>
+                <input type="file" id="bundleMediaInput" multiple accept="image/*,video/*" style="display: none;" onchange="handleBundleMediaSelect(event)">
+              </div>
+
+              <!-- Media Thumbnails Grid -->
+              <div class="media-thumb-grid" id="mediaThumbGrid"></div>
+            </div>
+
+            <!-- Staged Sub-Bundles Section -->
+            <div class="form-group">
+              <label class="form-label">
+                <span>Staged Sub-Bundles In This Drop</span>
+                <span class="form-label-hint" id="stagedCountHint">1 sub-bundle</span>
+              </label>
+
+              <div class="staged-subbundles-list" id="stagedSubbundlesList"></div>
+
+              <button type="button" class="btn-stage-add" onclick="stageCurrentSubBundle()">
+                <span>+ Stage Another Sub-Bundle Into Drop</span>
+              </button>
+            </div>
+
+            <!-- One-Click Publish Button -->
+            <button type="button" id="btnPublishBundle" class="btn-publish-main" onclick="publishCompleteBundle()">
               <span>🚀 Publish VIP Drop & Set as Latest</span>
             </button>
 
             <!-- Success Box with Copyable Link Box -->
             <div class="result-box" id="resultBox">
               <div class="result-header">
-                <span>🎉 VIP Drop Published & Set as Active!</span>
+                <span>🎉 Drop Published & Set as Root Target!</span>
               </div>
-              <p style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.4;">
-                The root domain <strong>https://emilylive.me</strong> will now automatically redirect incoming visitors to this newly created bundle.
+              <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+                The root domain <strong>https://emilylive.me</strong> will now automatically redirect incoming visitors to this newly generated bundle.
               </p>
               <div class="result-input-group">
                 <input type="text" id="generatedLinkInput" class="result-link-input" readonly>
@@ -1298,76 +1659,110 @@
             </div>
           </section>
 
-          <!-- Right Column: Global Geo-Targeting CPA Manager -->
+          <!-- =================================================================
+               CARD 3: GLOBAL GEO-CPA & ANALYTICS (RIGHT COLUMN)
+               ================================================================= -->
           <section class="bento-card" id="geoCpaCard">
             <div class="bento-card-header">
               <div class="bento-card-title-group">
                 <div class="bento-card-icon">🌍</div>
                 <div>
-                  <h2 class="bento-card-title">Global Geo-Targeting CPA</h2>
-                  <p class="bento-card-desc">Automatically route visitors to country-specific offers based on their detected country.</p>
+                  <h2 class="bento-card-title">Geo-Targeting CPA</h2>
+                  <p class="bento-card-desc">Route visitors dynamically based on their detected country.</p>
                 </div>
               </div>
             </div>
 
-            <div class="cpa-rules-wrap">
-              <!-- Default / Fallback Link -->
-              <div class="form-group">
-                <label class="form-label" for="defaultCpaLinkInput">
-                  <span>Default / Fallback CPA Offer Link</span>
-                  <span class="form-label-hint">Unmatched Countries</span>
-                </label>
-                <input type="url" id="defaultCpaLinkInput" class="form-input" placeholder="https://example.com/global-offer" value="https://example.com/cpa-offer">
+            <!-- Default / Fallback CPA Link -->
+            <div class="form-group">
+              <label class="form-label" for="defaultCpaLinkInput">
+                <span>Default / Fallback CPA Offer Link</span>
+                <span class="form-label-hint">Unmatched</span>
+              </label>
+              <input type="url" id="defaultCpaLinkInput" class="form-input" placeholder="https://example.com/cpa-offer" value="https://example.com/cpa-offer">
+            </div>
+
+            <!-- Add Country Route Panel -->
+            <div class="add-rule-panel">
+              <span style="font-size: 0.78rem; font-weight: 700; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.5px;">Add Country Route</span>
+              <div class="add-rule-row">
+                <select id="countrySelect" class="form-select" style="width: 140px; flex-shrink: 0;" onchange="handleCountrySelectChange()">
+                  <option value="US">🇺🇸 US - USA</option>
+                  <option value="GB">🇬🇧 GB - UK</option>
+                  <option value="CA">🇨🇦 CA - Canada</option>
+                  <option value="AU">🇦🇺 AU - Australia</option>
+                  <option value="DE">🇩🇪 DE - Germany</option>
+                  <option value="FR">🇫🇷 FR - France</option>
+                  <option value="IT">🇮🇹 IT - Italy</option>
+                  <option value="ES">🇪🇸 ES - Spain</option>
+                  <option value="BD">🇧🇩 BD - Bangladesh</option>
+                  <option value="IN">🇮🇳 IN - India</option>
+                  <option value="PK">🇵🇰 PK - Pakistan</option>
+                  <option value="BR">🇧🇷 BR - Brazil</option>
+                  <option value="NL">🇳🇱 NL - Netherlands</option>
+                  <option value="SE">🇸🇪 SE - Sweden</option>
+                  <option value="OTHER">Custom ISO</option>
+                </select>
+
+                <input type="text" id="customCountryInput" class="form-input custom-iso-input" placeholder="ISO" maxlength="2">
+                <input type="url" id="countryTargetLinkInput" class="form-input" placeholder="https://cpa-offer.com?c=US" style="flex: 1;">
+
+                <button type="button" class="btn-add-rule" onclick="addCountryRule()">
+                  <span>+ Add</span>
+                </button>
               </div>
+            </div>
 
-              <!-- Add Rule Panel -->
-              <div class="add-rule-panel">
-                <span style="font-size: 0.8rem; font-weight: 700; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.5px;">Add Country Route</span>
-                <div class="add-rule-row">
-                  <select id="countrySelect" class="form-select" onchange="handleCountrySelectChange()">
-                    <option value="US">🇺🇸 US - United States</option>
-                    <option value="GB">🇬🇧 GB - United Kingdom</option>
-                    <option value="CA">🇨🇦 CA - Canada</option>
-                    <option value="AU">🇦🇺 AU - Australia</option>
-                    <option value="DE">🇩🇪 DE - Germany</option>
-                    <option value="FR">🇫🇷 FR - France</option>
-                    <option value="IT">🇮🇹 IT - Italy</option>
-                    <option value="ES">🇪🇸 ES - Spain</option>
-                    <option value="BD">🇧🇩 BD - Bangladesh</option>
-                    <option value="IN">🇮🇳 IN - India</option>
-                    <option value="PK">🇵🇰 PK - Pakistan</option>
-                    <option value="BR">🇧🇷 BR - Brazil</option>
-                    <option value="NL">🇳🇱 NL - Netherlands</option>
-                    <option value="SE">🇸🇪 SE - Sweden</option>
-                    <option value="OTHER">Custom (2-Letter ISO)</option>
-                  </select>
-
-                  <input type="text" id="customCountryInput" class="form-input custom-iso-input" placeholder="ISO (e.g. ZA)" maxlength="2">
-                  <input type="url" id="countryTargetLinkInput" class="form-input" placeholder="https://cpa-network.com/offer?country=US">
-
-                  <button type="button" class="btn-add-rule" onclick="addCountryRule()">
-                    <span>+ Add</span>
-                  </button>
+            <!-- Configured Country Rules List -->
+            <div class="form-group">
+              <label class="form-label">
+                <span>Active Country Rules</span>
+                <span class="form-label-hint" id="rulesCountLabel">0 active</span>
+              </label>
+              <div class="rules-list-container" id="rulesListContainer">
+                <div class="empty-rules-placeholder" id="emptyRulesPlaceholder" style="padding: 1.5rem 1rem; text-align: center; color: var(--text-dim); font-size: 0.8rem; border: 1px dashed var(--border-subtle); border-radius: 10px;">
+                  No country rules added yet. All visitors receive the default link.
                 </div>
               </div>
+            </div>
 
-              <!-- Configured Rules List -->
-              <div class="form-group">
-                <label class="form-label">
-                  <span>Configured Country Rules</span>
-                  <span class="form-label-hint" id="rulesCountLabel">0 active</span>
-                </label>
-                <div class="rules-list-container" id="rulesListContainer">
-                  <div class="empty-rules-placeholder" id="emptyRulesPlaceholder">
-                    No country-specific rules configured. All visitors will receive the Default / Fallback CPA Link.
-                  </div>
-                </div>
+            <!-- Save Global CPA Settings Button -->
+            <button type="button" id="btnSaveCpaSettings" class="btn-save-geo" onclick="saveGlobalCpaSettings()">
+              <span>💾 Save Global CPA Settings</span>
+            </button>
+
+            <!-- Conversion Analytics Inspector -->
+            <div class="analytics-box">
+              <div style="font-size: 0.84rem; font-weight: 700; color: #cbd5e1; display: flex; align-items: center; justify-content: space-between;">
+                <span>📈 Bundle Conversion Analytics</span>
+                <span style="font-size: 0.72rem; color: var(--text-dim);">Live Redis</span>
               </div>
 
-              <!-- Save Global CPA Settings Button -->
-              <button type="button" id="btnSaveCpaSettings" class="btn-primary btn-success" onclick="saveGlobalCpaSettings()">
-                <span>💾 Save Global CPA Settings</span>
-              </button>
+              <div class="analytics-input-row">
+                <input type="text" id="statsBundleIdInput" class="form-input" placeholder="Paste Bundle ID to check" style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">
+                <button type="button" class="btn-add-rule" onclick="checkBundleAnalytics()">
+                  <span>Check</span>
+                </button>
+              </div>
+
+              <div class="stats-metrics-grid" id="statsMetricsGrid">
+                <div class="stats-metric-cell">
+                  <div class="stats-metric-val" id="statViews">0</div>
+                  <div class="stats-metric-lbl">Views</div>
+                </div>
+                <div class="stats-metric-cell">
+                  <div class="stats-metric-val" id="statCpaClicks" style="color: #60a5fa;">0</div>
+                  <div class="stats-metric-lbl">CPA Clicks</div>
+                </div>
+                <div class="stats-metric-cell">
+                  <div class="stats-metric-val" id="statTgClicks" style="color: #38bdf8;">0</div>
+                  <div class="stats-metric-lbl">TG Clicks</div>
+                </div>
+                <div class="stats-metric-cell">
+                  <div class="stats-metric-val" id="statConvRate" style="color: #34d399;">0%</div>
+                  <div class="stats-metric-lbl">Conv. Rate</div>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -1387,17 +1782,20 @@
 
   <script>
     // =========================================================================
-    // CONFIGURATION & STATE
+    // CONFIGURATION & GLOBAL STATE
     // =========================================================================
     const BACKEND_URL = 'https://private-vault-k0sz.onrender.com';
     const PASSCODE_STORAGE_KEY = 'private_vault_admin_passcode';
     const VALID_PASSCODE = '563873';
 
     let activePasscode = '';
-    let selectedFiles = [];
+    let currentAvatarBase64 = '';
+    let currentBatchFiles = [];
+    let currentSubBundleType = 'free_view_once';
+    let stagedSubBundles = [];
     let countryRulesState = [];
 
-    // Country Code to Flag Emoji Helper
+    // Helper: Country Flag Emoji
     function getCountryFlag(isoCode) {
       if (!isoCode || isoCode.length !== 2) return '🌐';
       const codePoints = isoCode
@@ -1407,7 +1805,7 @@
       return String.fromCodePoint(...codePoints);
     }
 
-    // Format Bytes
+    // Helper: Format Bytes
     function formatBytes(bytes) {
       if (bytes === 0) return '0 Bytes';
       const k = 1024;
@@ -1431,7 +1829,6 @@
       }, 3500);
     }
 
-    // Smooth Scroll to Section
     function scrollToSection(id) {
       const el = document.getElementById(id);
       if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -1472,13 +1869,15 @@
     }
 
     // =========================================================================
-    // 2. INITIALIZE DASHBOARD & LOAD DATA
+    // 2. DASHBOARD INITIALIZATION
     // =========================================================================
     async function initDashboard() {
-      // Set current date in top bar
       const now = new Date();
       const options = { weekday: 'short', day: 'numeric', month: 'short' };
       document.getElementById('currentDateDisplay').textContent = `Today, ${now.toLocaleDateString('en-US', options)}`;
+
+      // Update Live Mini Preview
+      updateLivePreview();
 
       // Fetch Latest Bundle & Geo CPA Settings in parallel
       await Promise.all([
@@ -1487,48 +1886,421 @@
       ]);
     }
 
-    // Fetch Latest Active Bundle ID
-    async function fetchLatestBundleInfo() {
-      const statElem = document.getElementById('statLatestBundleId');
-      const subtextElem = document.getElementById('statLatestBundleSubtext');
+    // =========================================================================
+    // 3. CARD 1: MODEL PROFILE MANAGEMENT
+    // =========================================================================
+    function handleAvatarFileSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
 
-      try {
-        const res = await fetch(`${BACKEND_URL}/api/bundles/latest`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.bundleId) {
-            statElem.innerHTML = `<span style="font-family: 'JetBrains Mono', monospace; font-size: 1.3rem; color: #60a5fa;">${data.bundleId}</span>`;
-            subtextElem.textContent = 'Active & Ready for Auto-Redirect';
-            return;
-          }
-        }
-        statElem.textContent = 'None Active';
-        subtextElem.textContent = 'Generate a bundle to activate root';
-      } catch (e) {
-        statElem.textContent = 'Offline';
-        subtextElem.textContent = 'Could not reach backend';
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        currentAvatarBase64 = event.target.result;
+        document.getElementById('influencerAvatarUrlInput').value = '';
+        renderAvatarPreviews(currentAvatarBase64);
+        showToast('Avatar photo loaded!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAvatarUrlInput(e) {
+      const url = e.target.value.trim();
+      currentAvatarBase64 = url;
+      renderAvatarPreviews(url);
+    }
+
+    function removeAvatarImage() {
+      currentAvatarBase64 = '';
+      document.getElementById('avatarFileInput').value = '';
+      document.getElementById('influencerAvatarUrlInput').value = '';
+      renderAvatarPreviews('');
+      showToast('Avatar reset to default');
+    }
+
+    function renderAvatarPreviews(src) {
+      const mainImg = document.getElementById('avatarPreviewImg');
+      const mainFallback = document.getElementById('avatarPreviewFallbackIcon');
+      const miniImg = document.getElementById('miniPreviewAvatarImg');
+      const miniFallback = document.getElementById('miniPreviewFallbackIcon');
+      const headerIcon = document.getElementById('headerAvatarIcon');
+
+      if (src) {
+        mainImg.src = src;
+        mainImg.style.display = 'block';
+        mainFallback.style.display = 'none';
+
+        miniImg.src = src;
+        miniImg.style.display = 'block';
+        miniFallback.style.display = 'none';
+
+        headerIcon.innerHTML = `<img src="${src}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+      } else {
+        mainImg.style.display = 'none';
+        mainFallback.style.display = 'block';
+
+        miniImg.style.display = 'none';
+        miniFallback.style.display = 'block';
+
+        headerIcon.textContent = '🌸';
       }
     }
 
-    // Fetch Global CPA Settings
-    async function fetchGlobalCpaSettings() {
-      try {
-        const res = await fetch(`${BACKEND_URL}/api/settings/cpa`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.success) {
-            document.getElementById('defaultCpaLinkInput').value = data.defaultLink || 'https://example.com/cpa-offer';
-            countryRulesState = Array.isArray(data.countryRules) ? data.countryRules : [];
-            renderCountryRulesList();
-          }
-        }
-      } catch (err) {
-        console.warn('Error loading global CPA settings:', err);
-      }
+    function updateLivePreview() {
+      const name = document.getElementById('influencerNameInput').value.trim() || 'Mia Rose ✨';
+      const bio = document.getElementById('influencerBioInput').value.trim() || 'Active Now 🟢';
+
+      document.getElementById('miniPreviewName').textContent = name;
+      document.getElementById('miniPreviewBio').textContent = bio;
+      document.getElementById('statModelName').textContent = name;
+      document.getElementById('statModelBio').textContent = bio;
+      document.getElementById('headerModelName').textContent = name;
     }
 
     // =========================================================================
-    // 3. GLOBAL GEO-TARGETING CPA RULES MANAGER
+    // 4. CARD 2: BUNDLE STUDIO & MULTI-MEDIA STAGING
+    // =========================================================================
+    function switchBundleType(type) {
+      currentSubBundleType = type;
+
+      document.querySelectorAll('.bundle-type-tab').forEach(t => t.classList.remove('active'));
+      const activeTab = document.querySelector(`.tab-${type === 'free_view_once' ? 'free' : (type === 'share_unlock' ? 'share' : 'cpa')}`);
+      if (activeTab) activeTab.classList.add('active');
+
+      const viewOnceBox = document.getElementById('viewOnceControls');
+      const shareBox = document.getElementById('shareUnlockControls');
+      const cpaBox = document.getElementById('cpaCardControls');
+      const mediaBox = document.getElementById('mediaUploadContainer');
+      const titleInput = document.getElementById('subBundleTitleInput');
+
+      if (type === 'free_view_once') {
+        viewOnceBox.style.display = 'grid';
+        shareBox.style.display = 'none';
+        cpaBox.style.display = 'none';
+        mediaBox.style.display = 'flex';
+        titleInput.value = 'VIP Midnight Tease 🌙';
+      } else if (type === 'share_unlock') {
+        viewOnceBox.style.display = 'none';
+        shareBox.style.display = 'block';
+        cpaBox.style.display = 'none';
+        mediaBox.style.display = 'flex';
+        titleInput.value = 'Viral Secret Vault 🔒';
+      } else if (type === 'cpa') {
+        viewOnceBox.style.display = 'none';
+        shareBox.style.display = 'none';
+        cpaBox.style.display = 'flex';
+        mediaBox.style.display = 'none';
+        titleInput.value = '1-on-1 Live Video Chat ✨';
+      }
+    }
+
+    // Drag and Drop Setup
+    const dropZone = document.getElementById('dropZone');
+    ['dragenter', 'dragover'].forEach(name => {
+      dropZone.addEventListener(name, (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(name => {
+      dropZone.addEventListener(name, (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+      });
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      if (dt.files && dt.files.length > 0) {
+        processIncomingFiles(dt.files);
+      }
+    });
+
+    function handleBundleMediaSelect(e) {
+      if (e.target.files && e.target.files.length > 0) {
+        processIncomingFiles(e.target.files);
+      }
+    }
+
+    function processIncomingFiles(fileList) {
+      const MAX_TOTAL_SIZE = 100 * 1024 * 1024;
+      let totalBytes = currentBatchFiles.reduce((acc, f) => acc + f.size, 0);
+
+      Array.from(fileList).forEach(file => {
+        if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+          showToast(`Skipped "${file.name}": Unsupported format`, false);
+          return;
+        }
+
+        if (totalBytes + file.size > MAX_TOTAL_SIZE) {
+          showToast(`"${file.name}" exceeds 100 MB limit`, false);
+          return;
+        }
+
+        totalBytes += file.size;
+        currentBatchFiles.push(file);
+      });
+
+      renderMediaThumbGrid();
+    }
+
+    function removeMediaItem(index) {
+      currentBatchFiles.splice(index, 1);
+      renderMediaThumbGrid();
+    }
+
+    function renderMediaThumbGrid() {
+      const grid = document.getElementById('mediaThumbGrid');
+      const counter = document.getElementById('currentBatchSizeCounter');
+
+      const totalBytes = currentBatchFiles.reduce((acc, f) => acc + f.size, 0);
+      counter.textContent = `${(totalBytes / (1024 * 1024)).toFixed(1)} MB / 100 MB`;
+
+      grid.innerHTML = '';
+      currentBatchFiles.forEach((file, idx) => {
+        const isVideo = file.type.startsWith('video');
+        const card = document.createElement('div');
+        card.className = 'media-thumb-card';
+
+        const objectUrl = URL.createObjectURL(file);
+        if (isVideo) {
+          card.innerHTML = `
+            <video src="${objectUrl}" muted playsinline></video>
+            <span class="media-thumb-badge">🎬 VIDEO</span>
+            <button type="button" class="btn-thumb-remove" onclick="removeMediaItem(${idx})">✕</button>
+          `;
+        } else {
+          card.innerHTML = `
+            <img src="${objectUrl}">
+            <span class="media-thumb-badge">🖼️ PHOTO</span>
+            <button type="button" class="btn-thumb-remove" onclick="removeMediaItem(${idx})">✕</button>
+          `;
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = e => reject(e);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Stage current sub-bundle into staged array
+    async function stageCurrentSubBundle() {
+      const title = document.getElementById('subBundleTitleInput').value.trim() || 'VIP Media Drop';
+      const type = currentSubBundleType;
+
+      if (type !== 'cpa' && currentBatchFiles.length === 0) {
+        showToast('Please select at least one photo or video before staging this sub-bundle', false);
+        return;
+      }
+
+      // Convert current batch files
+      const items = [];
+      for (const file of currentBatchFiles) {
+        const b64 = await fileToBase64(file);
+        items.push({
+          name: file.name,
+          size: file.size,
+          type: file.type.startsWith('video') ? 'video' : 'image',
+          data: b64
+        });
+      }
+
+      const timerSeconds = parseInt(document.getElementById('timerDurationSelect').value, 10) || 60;
+      const shareTarget = parseInt(document.getElementById('shareTargetSelect').value, 10) || 3;
+      const cpaDesc = document.getElementById('cpaCardDescInput').value.trim();
+      const cpaBtn = document.getElementById('cpaCardBtnTextInput').value.trim();
+      const cpaLink = document.getElementById('defaultCpaLinkInput').value.trim();
+
+      const subBundleObj = {
+        id: `sub_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+        title,
+        type,
+        timerSeconds,
+        shareTarget,
+        description: cpaDesc,
+        buttonText: cpaBtn,
+        targetUrl: cpaLink,
+        cpaLink,
+        items
+      };
+
+      stagedSubBundles.push(subBundleObj);
+
+      // Reset current batch
+      currentBatchFiles = [];
+      renderMediaThumbGrid();
+
+      // Switch to next type as suggestion
+      if (type === 'free_view_once') {
+        switchBundleType('share_unlock');
+      }
+
+      renderStagedSubbundlesList();
+      showToast(`Staged "${title}" (${items.length} items) into drop!`);
+    }
+
+    function removeStagedSubBundle(idx) {
+      stagedSubBundles.splice(idx, 1);
+      renderStagedSubbundlesList();
+    }
+
+    function renderStagedSubbundlesList() {
+      const container = document.getElementById('stagedSubbundlesList');
+      const hint = document.getElementById('stagedCountHint');
+
+      hint.textContent = `${stagedSubBundles.length} staged`;
+
+      if (stagedSubBundles.length === 0) {
+        container.innerHTML = `
+          <div style="font-size: 0.76rem; color: var(--text-dim); padding: 0.4rem 0;">
+            No additional sub-bundles staged yet. The current files above will publish as a single drop.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      stagedSubBundles.forEach((sb, idx) => {
+        const row = document.createElement('div');
+        row.className = 'staged-sb-row';
+        row.innerHTML = `
+          <div>
+            <div class="staged-sb-title">
+              <span>${sb.type === 'free_view_once' ? '🌸' : (sb.type === 'share_unlock' ? '🚀' : '💎')}</span>
+              <span>${sb.title}</span>
+            </div>
+            <div class="staged-sb-meta">${sb.items.length} items • ${sb.type}</div>
+          </div>
+          <button type="button" class="btn-thumb-remove" style="position: static;" onclick="removeStagedSubBundle(${idx})">✕</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    // Publish VIP Bundle
+    async function publishCompleteBundle() {
+      // If there are files in current batch not yet staged, automatically stage or include them
+      let finalSubBundles = [...stagedSubBundles];
+
+      if (currentBatchFiles.length > 0 || currentSubBundleType === 'cpa') {
+        const title = document.getElementById('subBundleTitleInput').value.trim() || 'VIP Exclusive Drop';
+        const timerSeconds = parseInt(document.getElementById('timerDurationSelect').value, 10) || 60;
+        const shareTarget = parseInt(document.getElementById('shareTargetSelect').value, 10) || 3;
+        const cpaDesc = document.getElementById('cpaCardDescInput').value.trim();
+        const cpaBtn = document.getElementById('cpaCardBtnTextInput').value.trim();
+        const cpaLink = document.getElementById('defaultCpaLinkInput').value.trim();
+
+        const items = [];
+        for (const file of currentBatchFiles) {
+          const b64 = await fileToBase64(file);
+          items.push({
+            name: file.name,
+            size: file.size,
+            type: file.type.startsWith('video') ? 'video' : 'image',
+            data: b64
+          });
+        }
+
+        finalSubBundles.push({
+          id: `sub_${Date.now()}`,
+          title,
+          type: currentSubBundleType,
+          timerSeconds,
+          shareTarget,
+          description: cpaDesc,
+          buttonText: cpaBtn,
+          targetUrl: cpaLink,
+          cpaLink,
+          items
+        });
+      }
+
+      if (finalSubBundles.length === 0) {
+        showToast('Please add photos or videos to publish your bundle', false);
+        return;
+      }
+
+      const btn = document.getElementById('btnPublishBundle');
+      const influencerName = document.getElementById('influencerNameInput').value.trim() || 'Mia Rose ✨';
+      const influencerBio = document.getElementById('influencerBioInput').value.trim() || 'Active Now 🟢';
+      const tgLink = document.getElementById('tgLinkInput').value.trim() || 'https://t.me/your_private_channel';
+      const cpaLink = document.getElementById('defaultCpaLinkInput').value.trim() || 'https://example.com/cpa-offer';
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Compressing & Uploading Drop...</span>';
+
+      try {
+        const payload = {
+          influencerName,
+          influencerAvatar: currentAvatarBase64,
+          influencerBio,
+          tgLink,
+          cpaLink,
+          subBundles: finalSubBundles
+        };
+
+        const res = await fetch(`${BACKEND_URL}/api/bundles`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-key': activePasscode || VALID_PASSCODE
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await res.json();
+        if (res.ok && result.success && result.bundleId) {
+          const directViewUrl = `https://emilylive.me/view.html?id=${result.bundleId}`;
+
+          document.getElementById('resultBox').style.display = 'flex';
+          document.getElementById('generatedLinkInput').value = directViewUrl;
+          document.getElementById('btnOpenLiveView').href = directViewUrl;
+
+          // Clear files & staged sub-bundles
+          currentBatchFiles = [];
+          stagedSubBundles = [];
+          renderMediaThumbGrid();
+          renderStagedSubbundlesList();
+
+          // Refresh stats
+          fetchLatestBundleInfo();
+
+          showToast('VIP Bundle published successfully! Root auto-redirect updated.');
+          document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+        } else {
+          showToast(result.error || 'Failed to create bundle', false);
+        }
+      } catch (err) {
+        showToast('Upload error: ' + err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🚀 Publish VIP Drop & Set as Latest</span>';
+      }
+    }
+
+    function copyGeneratedLink() {
+      const input = document.getElementById('generatedLinkInput');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(input.value).then(() => {
+        document.getElementById('copyBtnIcon').textContent = '✅';
+        document.getElementById('copyBtnText').textContent = 'Copied!';
+        showToast('Direct view link copied to clipboard!');
+        setTimeout(() => {
+          document.getElementById('copyBtnIcon').textContent = '📋';
+          document.getElementById('copyBtnText').textContent = 'Copy';
+        }, 2500);
+      });
+    }
+
+    // =========================================================================
+    // 5. CARD 3: GLOBAL GEO-TARGETING CPA & ANALYTICS
     // =========================================================================
     function handleCountrySelectChange() {
       const select = document.getElementById('countrySelect');
@@ -1551,16 +2323,15 @@
       const targetLink = linkInput.value.trim();
 
       if (!isoCode || isoCode.length !== 2) {
-        showToast('Please specify a valid 2-letter ISO country code (e.g. US, UK, DE)', false);
+        showToast('Specify a valid 2-letter ISO country code (e.g. US, UK, DE)', false);
         return;
       }
 
       if (!targetLink || (!targetLink.startsWith('http://') && !targetLink.startsWith('https://'))) {
-        showToast('Please enter a valid target URL starting with http:// or https://', false);
+        showToast('Enter a valid URL starting with http:// or https://', false);
         return;
       }
 
-      // Check if rule for country already exists, update or add
       const existingIdx = countryRulesState.findIndex(r => r.country === isoCode);
       if (existingIdx >= 0) {
         countryRulesState[existingIdx].link = targetLink;
@@ -1576,7 +2347,7 @@
       }
 
       renderCountryRulesList();
-      showToast(`Rule for ${isoCode} added! Remember to click Save.`, true);
+      showToast(`Rule for ${isoCode} added! Click Save Global CPA Settings to apply.`, true);
     }
 
     function deleteCountryRule(index) {
@@ -1594,8 +2365,8 @@
 
       if (countryRulesState.length === 0) {
         container.innerHTML = `
-          <div class="empty-rules-placeholder" id="emptyRulesPlaceholder">
-            No country-specific rules configured. All visitors will receive the Default / Fallback CPA Link.
+          <div class="empty-rules-placeholder" id="emptyRulesPlaceholder" style="padding: 1.5rem 1rem; text-align: center; color: var(--text-dim); font-size: 0.8rem; border: 1px dashed var(--border-subtle); border-radius: 10px;">
+            No country rules added yet. All visitors receive the default link.
           </div>
         `;
         return;
@@ -1620,6 +2391,22 @@
         `;
         container.appendChild(row);
       });
+    }
+
+    async function fetchGlobalCpaSettings() {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/settings/cpa`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.success) {
+            document.getElementById('defaultCpaLinkInput').value = data.defaultLink || 'https://example.com/cpa-offer';
+            countryRulesState = Array.isArray(data.countryRules) ? data.countryRules : [];
+            renderCountryRulesList();
+          }
+        }
+      } catch (err) {
+        console.warn('Error loading global CPA settings:', err);
+      }
     }
 
     async function saveGlobalCpaSettings() {
@@ -1661,202 +2448,57 @@
       }
     }
 
-    // =========================================================================
-    // 4. CREATE VIP MEDIA BUNDLE
-    // =========================================================================
-    // Drag & Drop Setup
-    const dropZone = document.getElementById('dropZone');
+    // Fetch Latest Active Bundle ID
+    async function fetchLatestBundleInfo() {
+      const statElem = document.getElementById('statLatestBundleId');
+      const subtextElem = document.getElementById('statLatestBundleSubtext');
 
-    ['dragenter', 'dragover'].forEach(eventName => {
-      dropZone.addEventListener(eventName, (e) => {
-        e.preventDefault();
-        dropZone.classList.add('dragover');
-      }, false);
-    });
-
-    ['dragleave', 'drop'].forEach(eventName => {
-      dropZone.addEventListener(eventName, (e) => {
-        e.preventDefault();
-        dropZone.classList.remove('dragover');
-      }, false);
-    });
-
-    dropZone.addEventListener('drop', (e) => {
-      const dt = e.dataTransfer;
-      const files = dt.files;
-      if (files && files.length > 0) {
-        processIncomingFiles(files);
-      }
-    });
-
-    function handleFileSelection(event) {
-      const files = event.target.files;
-      if (files && files.length > 0) {
-        processIncomingFiles(files);
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/bundles/latest`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.bundleId) {
+            statElem.innerHTML = `<span style="font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; color: #60a5fa;">${data.bundleId}</span>`;
+            subtextElem.textContent = 'Active & Ready for Auto-Redirect';
+            document.getElementById('statsBundleIdInput').value = data.bundleId;
+            return;
+          }
+        }
+        statElem.textContent = 'None Active';
+        subtextElem.textContent = 'Generate a drop to activate';
+      } catch (e) {
+        statElem.textContent = 'Offline';
+        subtextElem.textContent = 'Could not reach backend';
       }
     }
 
-    function processIncomingFiles(fileList) {
-      const MAX_TOTAL_SIZE = 100 * 1024 * 1024;
-      const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/quicktime', 'video/x-matroska', 'video/webm'];
-
-      let currentTotal = selectedFiles.reduce((acc, f) => acc + f.size, 0);
-
-      Array.from(fileList).forEach(file => {
-        if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
-          showToast(`Skipped "${file.name}": Unsupported format`, false);
-          return;
-        }
-
-        if (currentTotal + file.size > MAX_TOTAL_SIZE) {
-          showToast(`File "${file.name}" exceeds the 100 MB total bundle limit`, false);
-          return;
-        }
-
-        currentTotal += file.size;
-        selectedFiles.push(file);
-      });
-
-      renderFilePreviewList();
-    }
-
-    function removeFile(index) {
-      selectedFiles.splice(index, 1);
-      renderFilePreviewList();
-    }
-
-    function renderFilePreviewList() {
-      const list = document.getElementById('filePreviewList');
-      const counter = document.getElementById('totalSizeCounter');
-
-      const totalBytes = selectedFiles.reduce((acc, f) => acc + f.size, 0);
-      const mbUsed = (totalBytes / (1024 * 1024)).toFixed(1);
-      counter.textContent = `${mbUsed} MB / 100 MB`;
-
-      list.innerHTML = '';
-      selectedFiles.forEach((file, idx) => {
-        const isVideo = file.type.startsWith('video');
-        const item = document.createElement('div');
-        item.className = 'file-item';
-        item.innerHTML = `
-          <div class="file-item-left">
-            <span class="file-item-icon">${isVideo ? '🎬' : '🖼️'}</span>
-            <div>
-              <div class="file-item-name">${file.name}</div>
-              <div class="file-item-size">${formatBytes(file.size)}</div>
-            </div>
-          </div>
-          <button type="button" class="btn-remove-file" title="Remove file" onclick="removeFile(${idx})">✕</button>
-        `;
-        list.appendChild(item);
-      });
-    }
-
-    // Convert file to Base64 data URL
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = (e) => reject(e);
-        reader.readAsDataURL(file);
-      });
-    }
-
-    // Publish VIP Bundle
-    async function publishMediaBundle() {
-      if (selectedFiles.length === 0) {
-        showToast('Please select or drop at least one photo or video file', false);
+    // Check Bundle Analytics
+    async function checkBundleAnalytics() {
+      const id = document.getElementById('statsBundleIdInput').value.trim();
+      if (!id) {
+        showToast('Please enter a Bundle ID', false);
         return;
       }
 
-      const btn = document.getElementById('btnPublishBundle');
-      const influencerName = document.getElementById('influencerNameInput').value.trim() || 'Mia Rose ✨';
-      const timerSeconds = parseInt(document.getElementById('timerDurationSelect').value, 10) || 60;
-      const tgLink = document.getElementById('tgLinkInput').value.trim() || 'https://t.me/your_private_channel';
-      const cpaLink = document.getElementById('defaultCpaLinkInput').value.trim() || 'https://example.com/cpa-offer';
-
-      btn.disabled = true;
-      btn.innerHTML = '<span>⏳ Compressing & Uploading (100 MB max)...</span>';
-
       try {
-        // Read files into base64 items
-        const items = [];
-        for (const file of selectedFiles) {
-          const b64 = await fileToBase64(file);
-          items.push({
-            name: file.name,
-            size: file.size,
-            type: file.type.startsWith('video') ? 'video' : 'image',
-            data: b64
-          });
+        const res = await fetch(`${BACKEND_URL}/api/bundle-stats/${encodeURIComponent(id)}`);
+        const data = await res.json();
+
+        if (!res.ok || !data.success || !data.stats) {
+          throw new Error(data.error || 'No stats found for this bundle');
         }
 
-        const payload = {
-          influencerName,
-          timerSeconds,
-          tgLink,
-          cpaLink,
-          subBundles: [
-            {
-              id: 'sub_drop_1',
-              title: `${influencerName}'s Secret Drop`,
-              type: 'free_view_once',
-              timerSeconds,
-              items
-            }
-          ]
-        };
+        const { views, cpaClicks, tgClicks, conversionRate } = data.stats;
+        document.getElementById('statViews').textContent = views;
+        document.getElementById('statCpaClicks').textContent = cpaClicks;
+        document.getElementById('statTgClicks').textContent = tgClicks;
+        document.getElementById('statConvRate').textContent = `${conversionRate}%`;
 
-        const res = await fetch(`${BACKEND_URL}/api/bundles`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-admin-key': activePasscode || VALID_PASSCODE
-          },
-          body: JSON.stringify(payload)
-        });
-
-        const result = await res.json();
-        if (res.ok && result.success && result.bundleId) {
-          const directViewUrl = `https://emilylive.me/view.html?id=${result.bundleId}`;
-
-          document.getElementById('resultBox').style.display = 'flex';
-          document.getElementById('generatedLinkInput').value = directViewUrl;
-          document.getElementById('btnOpenLiveView').href = directViewUrl;
-
-          // Clear files
-          selectedFiles = [];
-          renderFilePreviewList();
-
-          // Refresh metrics bar
-          fetchLatestBundleInfo();
-
-          showToast('VIP Drop published successfully! Root domain auto-redirect updated.');
-          document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
-        } else {
-          showToast(result.error || 'Failed to create bundle', false);
-        }
+        document.getElementById('statsMetricsGrid').style.display = 'grid';
+        showToast('Analytics updated!');
       } catch (err) {
-        showToast('Upload error: ' + err.message, false);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<span>🚀 Publish VIP Drop & Set as Latest</span>';
+        showToast(err.message || 'Could not fetch stats', false);
       }
-    }
-
-    function copyGeneratedLink() {
-      const input = document.getElementById('generatedLinkInput');
-      input.select();
-      input.setSelectionRange(0, 99999);
-      navigator.clipboard.writeText(input.value).then(() => {
-        document.getElementById('copyBtnIcon').textContent = '✅';
-        document.getElementById('copyBtnText').textContent = 'Copied!';
-        showToast('Direct view link copied to clipboard!');
-        setTimeout(() => {
-          document.getElementById('copyBtnIcon').textContent = '📋';
-          document.getElementById('copyBtnText').textContent = 'Copy';
-        }, 2500);
-      });
     }
 
     // Auto-login if previously unlocked in this session

@@ -2349,6 +2349,13 @@
           creatorAvatarDefaultIcon.style.display = 'none';
         }
 
+        if (globalBundleData.influencerBio) {
+          const bioElem = document.querySelector('.profile-subtext');
+          if (bioElem) {
+            bioElem.textContent = globalBundleData.influencerBio;
+          }
+        }
+
         // Hide status loader
         statusCard.style.display = 'none';
 

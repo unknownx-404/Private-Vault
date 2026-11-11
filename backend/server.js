@@ -117,7 +117,7 @@ app.post(['/api/create-bundle', '/api/bundles'], createBundleLimiter, requireAdm
   }
 
   try {
-    let { subBundles, items, timerSeconds, influencerName, influencerAvatar, cpaLink, tgLink } = req.body;
+    let { subBundles, items, timerSeconds, influencerName, influencerAvatar, influencerBio, cpaLink, tgLink } = req.body;
 
     // Normalization & Backward Compatibility
     if (!subBundles || !Array.isArray(subBundles) || subBundles.length === 0) {
@@ -211,6 +211,7 @@ app.post(['/api/create-bundle', '/api/bundles'], createBundleLimiter, requireAdm
       subBundles: sanitizedSubBundles,
       influencerName: influencerName || 'Mia Rose ✨',
       influencerAvatar: influencerAvatar || '',
+      influencerBio: influencerBio || '',
       cpaLink: cpaLink || '',
       tgLink: tgLink || '',
       createdAt: Date.now(),
@@ -463,6 +464,7 @@ app.post('/api/view-bundle/:id', viewLimiter, async (req, res) => {
       data: {
         influencerName: bundleData.influencerName || 'Mia Rose ✨',
         influencerAvatar: bundleData.influencerAvatar || '',
+        influencerBio: bundleData.influencerBio || '',
         cpaLink: bundleData.cpaLink || '',
         tgLink: bundleData.tgLink || '',
         subBundles: sanitizedSubBundles,
