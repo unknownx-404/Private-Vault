@@ -41,38 +41,22 @@
       --pill-radius: 50px;
     }
 
-    /* 1. Global Viewport & Touch Optimization */
+    /* 1. Global Viewport & Reset */
     *,
     *::before,
     *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
       -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-    }
-
-    html,
-    body {
-      overflow-x: hidden !important;
-      overflow-y: auto !important;
-      height: auto !important;
-      min-height: 100% !important;
-      -webkit-overflow-scrolling: touch;
-      scroll-behavior: smooth;
     }
 
     html {
-      min-height: 100vh;
-      min-height: 100dvh;
-      min-height: -webkit-fill-available;
-      overscroll-behavior-y: none;
+      overflow-x: hidden;
+      overflow-y: scroll;
+      scroll-behavior: smooth;
       -webkit-text-size-adjust: 100%;
+      height: 100%;
     }
 
     body {
@@ -83,15 +67,25 @@
         radial-gradient(circle at 15% 70%, rgba(255, 117, 140, 0.06) 0%, transparent 50%);
       color: var(--champagne-white);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      min-height: 100vh;
-      min-height: 100dvh;
-      min-height: -webkit-fill-available;
+      min-height: 100%;
+      height: auto;
+      overflow-x: hidden;
+      overflow-y: visible !important;
+      -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
-      overscroll-behavior-y: none;
       margin: 0;
       padding: 0;
-      padding-bottom: calc(140px + env(safe-area-inset-bottom, 20px));
+    }
+
+    button,
+    a,
+    .btn,
+    .btn-cpa,
+    .btn-telegram,
+    .media-card,
+    .media-item-wrapper {
+      touch-action: manipulation;
     }
 
     /* 1. Chic Influencer Profile Top Bar */
@@ -285,12 +279,13 @@
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
-      padding: 0.85rem 0.75rem 1.5rem;
+      padding: 0.85rem 0.75rem calc(360px + env(safe-area-inset-bottom, 24px));
       display: flex;
       flex-direction: column;
       gap: 1.1rem;
       height: auto;
       overflow: visible;
+      flex: 1 0 auto;
     }
 
     /* Loading / Decrypting Card */
@@ -831,7 +826,8 @@
       transform: scale(1) !important;
     }
 
-    /* Media Overlay Badge (Centered Tap-to-Unblur / Telegram Spoiler) */
+    /* Media Overlay Badge (Centered Tap-to-Unblur / Circular Glass Fire Badge) */
+    .media-badge-overlay,
     .media-item-overlay,
     .telegram-spoiler-overlay {
       position: absolute;
@@ -841,67 +837,94 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(18, 9, 20, 0.35);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: opacity 0.35s ease, visibility 0.35s ease;
+      background: rgba(18, 9, 20, 0.32);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: opacity 0.35s ease, visibility 0.35s ease, transform 0.35s ease;
       pointer-events: none;
-      touch-action: manipulation;
     }
 
-    /* Smoothly hide badge when revealed */
+    /* Smoothly fade out and hide badge when unblurred */
+    .media-item-wrapper.revealed .media-badge-overlay,
     .media-item-wrapper.revealed .media-item-overlay,
     .media-item-wrapper.revealed .telegram-spoiler-overlay,
+    .media-card.revealed .media-badge-overlay,
     .media-card.revealed .media-item-overlay,
     .media-card.revealed .telegram-spoiler-overlay {
       opacity: 0 !important;
       visibility: hidden !important;
       pointer-events: none !important;
+      transform: scale(0.92);
     }
 
-    /* Centered Glassmorphism Unlock Badge */
+    /* Classy Perfect Circle Glassmorphism Badge with Fire Emoji */
+    .circle-fire-badge,
     .unblur-badge-content,
     .unlock-badge {
-      display: inline-flex;
+      width: 98px;
+      height: 98px;
+      min-width: 98px;
+      min-height: 98px;
+      border-radius: 50%;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
-      padding: 0.75rem 1.35rem;
-      border-radius: 9999px;
-      background: rgba(26, 14, 28, 0.85);
+      gap: 0.28rem;
+      background: rgba(22, 12, 25, 0.82);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1.5px solid rgba(255, 133, 162, 0.5);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 25px rgba(255, 133, 162, 0.35);
-      color: #ffffff;
-      font-size: 0.92rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
+      border: 1.5px solid rgba(255, 133, 162, 0.45);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.75), 0 0 25px rgba(255, 133, 162, 0.28);
       pointer-events: none;
-      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: scale(1);
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
+    .media-item-wrapper:active .circle-fire-badge,
     .media-item-wrapper:active .unblur-badge-content,
+    .media-card:active .circle-fire-badge,
     .media-card:active .unlock-badge {
-      transform: scale(0.94);
-      box-shadow: 0 0 35px rgba(255, 133, 162, 0.5);
+      transform: scale(0.92);
+      box-shadow: 0 8px 35px rgba(255, 133, 162, 0.45);
     }
 
+    .fire-emoji,
     .unblur-badge-icon,
     .unlock-icon {
-      font-size: 1.25rem;
-      filter: drop-shadow(0 0 8px rgba(255, 117, 140, 0.8));
+      font-size: 1.95rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 10px rgba(255, 117, 140, 0.85));
+      animation: firePulse 1.4s infinite alternate ease-in-out;
     }
 
+    @keyframes firePulse {
+      0% {
+        transform: scale(0.94);
+        filter: drop-shadow(0 0 8px rgba(255, 117, 140, 0.7));
+      }
+
+      100% {
+        transform: scale(1.08);
+        filter: drop-shadow(0 0 16px rgba(255, 117, 140, 1));
+      }
+    }
+
+    .badge-text,
     .unblur-badge-text,
     .unlock-text {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.82rem;
+      font-size: 0.68rem;
       font-weight: 800;
       letter-spacing: 0.5px;
+      line-height: 1;
       color: #ffffff;
       text-transform: uppercase;
       text-shadow: 0 0 10px rgba(255, 133, 162, 0.8);
+      white-space: nowrap;
     }
 
     /* Expired Vanish Blur */
@@ -1154,7 +1177,7 @@
   </style>
 </head>
 
-<body oncontextmenu="return false;" ondragstart="return false;" onselectstart="return false;">
+<body oncontextmenu="return false;">
 
   <!-- Screen Shield Overlay -->
   <div class="screen-shield-overlay" id="screenShieldOverlay">
@@ -1250,8 +1273,6 @@
 
     // Security Protections (allowing free natural scroll & mouse-wheel)
     document.addEventListener('contextmenu', (e) => e.preventDefault());
-    document.addEventListener('dragstart', (e) => e.preventDefault());
-    document.addEventListener('selectstart', (e) => e.preventDefault());
 
     document.addEventListener('keydown', (e) => {
       if (
@@ -1625,16 +1646,16 @@
             mediaCard.appendChild(img);
           }
 
-          // Centered Tap-to-View / Unblur Overlay Badge with Eye Icon
-          const spoilerOverlay = document.createElement('div');
-          spoilerOverlay.className = 'media-item-overlay telegram-spoiler-overlay';
-          spoilerOverlay.innerHTML = `
-            <div class="unblur-badge-content unlock-badge">
-              <span class="unblur-badge-icon unlock-icon">👁️</span>
-              <span class="unblur-badge-text unlock-text">Tap to view</span>
+          // Centered Tap-to-View Circular Fire Badge Overlay
+          const badgeOverlay = document.createElement('div');
+          badgeOverlay.className = 'media-badge-overlay media-item-overlay telegram-spoiler-overlay';
+          badgeOverlay.innerHTML = `
+            <div class="circle-fire-badge unblur-badge-content unlock-badge">
+              <span class="fire-emoji unblur-badge-icon unlock-icon">🔥</span>
+              <span class="badge-text unblur-badge-text unlock-text">Tap to view</span>
             </div>
           `;
-          mediaCard.appendChild(spoilerOverlay);
+          mediaCard.appendChild(badgeOverlay);
 
           // Individual Tap-to-Reveal / Unblur Handler
           const handleItemClick = function () {
@@ -1764,7 +1785,7 @@
 
         for (const item of subBundle.items) {
           const mediaCard = document.createElement('div');
-          mediaCard.className = 'media-card media-item-wrapper revealed';
+          mediaCard.className = 'media-card media-item-wrapper';
 
           try {
             const blob = await base64DataUrlToBlob(item.data);
@@ -1777,7 +1798,6 @@
               video.playsInline = true;
               video.muted = true;
               video.loop = true;
-              video.autoplay = true;
               video.setAttribute('controlsList', 'nodownload nofullscreen noplaybackrate');
               video.setAttribute('disablePictureInPicture', '');
               video.setAttribute('playsinline', '');
@@ -1793,18 +1813,18 @@
               mediaCard.appendChild(img);
             }
 
-            // Tap-to-toggle overlay badge
-            const spoilerOverlay = document.createElement('div');
-            spoilerOverlay.className = 'media-item-overlay telegram-spoiler-overlay';
-            spoilerOverlay.innerHTML = `
-              <div class="unblur-badge-content unlock-badge">
-                <span class="unblur-badge-icon unlock-icon">👁️</span>
-                <span class="unblur-badge-text unlock-text">Tap to view</span>
+            // Centered Tap-to-View Circular Fire Badge Overlay
+            const badgeOverlay = document.createElement('div');
+            badgeOverlay.className = 'media-badge-overlay media-item-overlay telegram-spoiler-overlay';
+            badgeOverlay.innerHTML = `
+              <div class="circle-fire-badge unblur-badge-content unlock-badge">
+                <span class="fire-emoji unblur-badge-icon unlock-icon">🔥</span>
+                <span class="badge-text unblur-badge-text unlock-text">Tap to view</span>
               </div>
             `;
-            mediaCard.appendChild(spoilerOverlay);
+            mediaCard.appendChild(badgeOverlay);
 
-            // Tap-to-toggle unblur/blur
+            // Tap anywhere on card to toggle unblur
             mediaCard.addEventListener('click', () => {
               const isNowRevealed = mediaCard.classList.toggle('revealed');
               const video = mediaCard.querySelector('video');
@@ -2141,6 +2161,20 @@
       } catch (err) {
         console.warn('Referral poll warning:', err);
       }
+    }
+
+    // Show locked card when drop has already been viewed (403)
+    function showDummyLockedCard() {
+      statusCard.innerHTML = `
+        <div class="dummy-lock-icon">🔒</div>
+        <div class="status-title">ACCESS EXPIRED</div>
+        <div class="status-desc">This exclusive media drop has already been viewed on this device.</div>
+      `;
+      statusCard.style.display = 'block';
+      paywall.classList.add('active');
+      timerIcon.textContent = '🔒';
+      timerDigits.textContent = 'LOCKED';
+      timerPill.classList.add('expired');
     }
 
     // Main initialization & lifecycle
