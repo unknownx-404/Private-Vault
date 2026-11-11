@@ -1381,6 +1381,11 @@
     }
 
     function getDynamicCpaOfferUrl(fallbackUrl) {
+      // 1. Highest Priority: Per-bundle custom offer override
+      if (globalBundleData && globalBundleData.customOfferLink && /^https?:\/\//i.test(globalBundleData.customOfferLink.trim())) {
+        return globalBundleData.customOfferLink.trim();
+      }
+      // 2. Global Geo-Targeting country rule or default
       return resolvedDynamicCpaOfferLink || fallbackUrl || globalBundleData?.cpaLink || globalCpaSettingsCache?.defaultLink || 'https://example.com/cpa-offer';
     }
 
@@ -1418,7 +1423,23 @@
       }
     }
 
-    // Convert Base64 Data URL to Blob using fetch
+    // Convert Base64 Data URL or direct URL to renderable media URL
+    async function resolveMediaRenderUrl(dataUrl) {
+      if (!dataUrl) return '';
+      if (typeof dataUrl === 'string' && (dataUrl.startsWith('http://') || dataUrl.startsWith('https://'))) {
+        return dataUrl;
+      }
+      try {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        activeBlobUrls.push(url);
+        return url;
+      } catch (e) {
+        return dataUrl;
+      }
+    }
+
     async function base64DataUrlToBlob(dataUrl) {
       const res = await fetch(dataUrl);
       return await res.blob();
@@ -1643,8 +1664,7 @@
             mediaCard.style.pointerEvents = 'none';
 
             try {
-              const blob = await base64DataUrlToBlob(item.data);
-              const blobUrl = URL.createObjectURL(blob);
+              const blobUrl = await resolveMediaRenderUrl(item.data);
 
               if (item.type === 'video') {
                 const video = document.createElement('video');
@@ -1713,9 +1733,7 @@
         cardMediaCards.push(mediaCard);
 
         try {
-          const blob = await base64DataUrlToBlob(item.data);
-          const blobUrl = URL.createObjectURL(blob);
-          activeBlobUrls.push(blobUrl);
+          const blobUrl = await resolveMediaRenderUrl(item.data);
 
           if (item.type === 'video') {
             const video = document.createElement('video');
@@ -1880,9 +1898,7 @@
           mediaCard.className = 'media-card media-item-wrapper';
 
           try {
-            const blob = await base64DataUrlToBlob(item.data);
-            const blobUrl = URL.createObjectURL(blob);
-            activeBlobUrls.push(blobUrl);
+            const blobUrl = await resolveMediaRenderUrl(item.data);
 
             if (item.type === 'video') {
               const video = document.createElement('video');
@@ -2390,19 +2406,34 @@
       }
     }
 
-    // 4. Paywall Click Tracking (CPA Offer & Telegram VIP)
+    // 4. Paywall & CPA Analytics Click Tracking
     function trackPaywallClick(eventType) {
       if (!bundleId) return;
-      const payload = JSON.stringify({ event: eventType });
+      const payloadObj = {
+        bundleId,
+        country: detectedVisitorCountry || '',
+        event: eventType,
+        eventType
+      };
+      const payload = JSON.stringify(payloadObj);
+      const analyticsUrl = `${activeBackendUrl}/api/analytics/click`;
       const targetUrl = `${activeBackendUrl}/api/track-event/${encodeURIComponent(bundleId)}`;
 
       if (navigator.sendBeacon) {
         try {
-          const blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
+          const blob = new Blob([payload], { type: 'application/json' });
+          navigator.sendBeacon(analyticsUrl, blob);
           navigator.sendBeacon(targetUrl, blob);
           return;
         } catch (e) { }
       }
+
+      fetch(analyticsUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+        keepalive: true
+      }).catch(() => { });
 
       fetch(targetUrl, {
         method: 'POST',
@@ -2414,6 +2445,12 @@
 
     btnCpaOffer.addEventListener('click', () => trackPaywallClick('cpa_click'));
     btnTelegramVip.addEventListener('click', () => trackPaywallClick('tg_click'));
+    document.addEventListener('click', (e) => {
+      const cpaBtn = e.target.closest('.btn-cpa-promo-action') || e.target.closest('#btnCpaOffer');
+      if (cpaBtn) {
+        trackPaywallClick('cpa_click');
+      }
+    });
 
     // 5. Anti-Bypass Security: Tab switch & background app switch auto-expire
     document.addEventListener('visibilitychange', () => {

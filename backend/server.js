@@ -41,7 +41,7 @@ app.use(
       }
       return callback(null, true); // Permissive for cross-origin testing
     },
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'x-forwarded-for', 'x-admin-key'],
     credentials: true,
   })
@@ -117,7 +117,7 @@ app.post(['/api/create-bundle', '/api/bundles'], createBundleLimiter, requireAdm
   }
 
   try {
-    let { subBundles, items, timerSeconds, influencerName, influencerAvatar, influencerBio, cpaLink, tgLink } = req.body;
+    let { subBundles, items, timerSeconds, influencerName, influencerAvatar, influencerBio, cpaLink, tgLink, customOfferLink } = req.body;
 
     // Normalization & Backward Compatibility
     if (!subBundles || !Array.isArray(subBundles) || subBundles.length === 0) {
@@ -214,8 +214,14 @@ app.post(['/api/create-bundle', '/api/bundles'], createBundleLimiter, requireAdm
       influencerBio: influencerBio || '',
       cpaLink: cpaLink || '',
       tgLink: tgLink || '',
+      customOfferLink: typeof customOfferLink === 'string' ? customOfferLink.trim() : '',
+      status: 'active',
       createdAt: Date.now(),
     });
+
+    // Maintain Redis index of all bundle IDs & total count
+    await redis.sadd('bundles:all', bundleId);
+    await redis.incr('stats:total_bundles');
 
     // Record this as the latest active bundle
     await redis.set('latest_bundle_id', bundleId);
@@ -246,6 +252,273 @@ app.get('/api/bundles/latest', async (req, res) => {
   } catch (err) {
     console.error('Error fetching latest bundle:', err);
     return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// 6.2. Bundle Management: List All Bundles with Metadata & Stats (Protected)
+app.get('/api/bundles', requireAdminAuth, async (req, res) => {
+  if (!redis) {
+    return res.status(500).json({ error: 'Database connection not configured' });
+  }
+
+  try {
+    let bundleIds = await redis.smembers('bundles:all');
+    if (!Array.isArray(bundleIds)) bundleIds = [];
+
+    // Self-healing: if bundles:all is empty or missing latest_bundle_id, register it
+    const latestId = await redis.get('latest_bundle_id');
+    if (bundleIds.length === 0 && latestId) {
+      await redis.sadd('bundles:all', latestId);
+      bundleIds = [latestId];
+    } else if (latestId && !bundleIds.includes(latestId)) {
+      await redis.sadd('bundles:all', latestId);
+      bundleIds.push(latestId);
+    }
+
+    // Retrieve all bundles metadata in parallel
+    const bundles = await Promise.all(
+      bundleIds.map(async (id) => {
+        try {
+          const [bundleData, viewsVal, clicksVal, statsData] = await Promise.all([
+            redis.get(`bundle:${id}`),
+            redis.get(`bundle:${id}:views`),
+            redis.get(`bundle:${id}:clicks`),
+            redis.hgetall(`bundle:${id}:stats`),
+          ]);
+
+          if (!bundleData) {
+            return {
+              id,
+              influencerName: 'Unknown Model',
+              title: 'Deleted / Expired Drop',
+              mediaCount: 0,
+              timerSeconds: 0,
+              customOfferLink: '',
+              status: 'expired',
+              createdAt: 0,
+              views: parseInt(viewsVal || statsData?.views || 0, 10),
+              clicks: parseInt(clicksVal || statsData?.cpa_clicks || 0, 10),
+              isLatest: id === latestId,
+            };
+          }
+
+          const subBundles = Array.isArray(bundleData.subBundles) ? bundleData.subBundles : [];
+          let mediaCount = 0;
+          for (const sb of subBundles) {
+            if (Array.isArray(sb.items)) {
+              mediaCount += sb.items.length;
+            }
+          }
+
+          const views = parseInt(viewsVal || statsData?.views || 0, 10);
+          const clicks = parseInt(clicksVal || statsData?.cpa_clicks || 0, 10);
+
+          return {
+            id,
+            influencerName: bundleData.influencerName || 'Mia Rose ✨',
+            influencerBio: bundleData.influencerBio || '',
+            title: subBundles[0]?.title || 'VIP Exclusive Media Drop',
+            mediaCount,
+            timerSeconds: subBundles[0]?.timerSeconds || bundleData.timerSeconds || 60,
+            customOfferLink: bundleData.customOfferLink || '',
+            status: bundleData.status || 'active',
+            createdAt: bundleData.createdAt || Date.now(),
+            views,
+            clicks,
+            isLatest: id === latestId,
+          };
+        } catch (itemErr) {
+          console.warn(`Error resolving bundle ${id}:`, itemErr.message);
+          return null;
+        }
+      })
+    );
+
+    const validBundles = bundles
+      .filter((b) => b !== null)
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    return res.json({
+      success: true,
+      bundles: validBundles,
+      latestBundleId: latestId || null,
+    });
+  } catch (err) {
+    console.error('Error fetching bundles list:', err);
+    return res.status(500).json({ error: 'Failed to retrieve bundles' });
+  }
+});
+
+// 6.3. Bundle Management: Delete Bundle (Protected)
+app.delete('/api/bundles/:id', requireAdminAuth, async (req, res) => {
+  if (!redis) {
+    return res.status(500).json({ error: 'Database connection not configured' });
+  }
+
+  try {
+    const { id } = req.params;
+    if (!id) return res.status(400).json({ error: 'Bundle ID is required' });
+
+    await Promise.all([
+      redis.del(`bundle:${id}`),
+      redis.del(`bundle:${id}:stats`),
+      redis.del(`bundle:${id}:views`),
+      redis.del(`bundle:${id}:clicks`),
+      redis.del(`bundle:${id}:referrals`),
+      redis.srem('bundles:all', id),
+    ]);
+
+    // Update latest_bundle_id if this was the active latest bundle
+    const latestId = await redis.get('latest_bundle_id');
+    if (latestId === id) {
+      const remaining = await redis.smembers('bundles:all');
+      if (remaining && remaining.length > 0) {
+        await redis.set('latest_bundle_id', remaining[remaining.length - 1]);
+      } else {
+        await redis.del('latest_bundle_id');
+      }
+    }
+
+    return res.json({
+      success: true,
+      message: 'Bundle deleted successfully',
+      id,
+    });
+  } catch (err) {
+    console.error('Error deleting bundle:', err);
+    return res.status(500).json({ error: 'Failed to delete bundle' });
+  }
+});
+
+// 6.4. Bundle Management: Update Bundle Settings (Protected)
+app.patch('/api/bundles/:id', requireAdminAuth, async (req, res) => {
+  if (!redis) {
+    return res.status(500).json({ error: 'Database connection not configured' });
+  }
+
+  try {
+    const { id } = req.params;
+    const bundleData = await redis.get(`bundle:${id}`);
+    if (!bundleData) {
+      return res.status(404).json({ error: 'Bundle not found' });
+    }
+
+    const { customOfferLink, status, timerSeconds, influencerName, influencerBio, setLatest } = req.body || {};
+
+    if (customOfferLink !== undefined) {
+      bundleData.customOfferLink = typeof customOfferLink === 'string' ? customOfferLink.trim() : '';
+    }
+    if (status !== undefined) {
+      bundleData.status = status === 'expired' ? 'expired' : 'active';
+    }
+    if (influencerName !== undefined) {
+      bundleData.influencerName = String(influencerName).trim();
+    }
+    if (influencerBio !== undefined) {
+      bundleData.influencerBio = String(influencerBio).trim();
+    }
+    if (timerSeconds !== undefined && Array.isArray(bundleData.subBundles)) {
+      const sec = parseInt(timerSeconds, 10) || 60;
+      bundleData.timerSeconds = sec;
+      bundleData.subBundles.forEach((sb) => {
+        if (sb.type === 'free_view_once') sb.timerSeconds = sec;
+      });
+    }
+
+    if (setLatest === true) {
+      await redis.set('latest_bundle_id', id);
+    }
+
+    await redis.set(`bundle:${id}`, bundleData);
+
+    return res.json({
+      success: true,
+      message: 'Bundle updated successfully',
+      bundle: bundleData,
+    });
+  } catch (err) {
+    console.error('Error updating bundle:', err);
+    return res.status(500).json({ error: 'Failed to update bundle' });
+  }
+});
+
+// 6.5. Analytics Click Tracker: Record CPA / Unlock Offer Button Clicks
+app.post('/api/analytics/click', async (req, res) => {
+  if (!redis) {
+    return res.status(500).json({ error: 'Database connection not configured' });
+  }
+
+  try {
+    let body = req.body;
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body);
+      } catch (e) {}
+    }
+    const { bundleId, country } = body || {};
+
+    const detectedCountry = (
+      country ||
+      req.headers['cf-ipcountry'] ||
+      req.headers['x-vercel-ip-country'] ||
+      req.headers['cloudfront-viewer-country'] ||
+      req.headers['x-country-code'] ||
+      ''
+    )
+      .toUpperCase()
+      .trim();
+
+    // Atomically increment total clicks across system
+    await redis.incr('stats:total_clicks');
+
+    // Atomically increment bundle specific clicks
+    if (bundleId) {
+      await redis.incr(`bundle:${bundleId}:clicks`);
+      try {
+        await redis.hincrby(`bundle:${bundleId}:stats`, 'cpa_clicks', 1);
+      } catch (e) {}
+    }
+
+    // Atomically increment country-specific click counter
+    if (detectedCountry && detectedCountry.length === 2) {
+      await redis.incr(`clicks:country:${detectedCountry}`);
+    }
+
+    return res.json({ success: true });
+  } catch (err) {
+    console.error('Error tracking click:', err);
+    return res.status(500).json({ error: 'Failed to record click' });
+  }
+});
+
+// 6.6. Analytics Overview: Total Visitors, Bundles, Clicks & Conversion Rate
+app.get('/api/analytics/overview', async (req, res) => {
+  if (!redis) {
+    return res.status(500).json({ error: 'Database connection not configured' });
+  }
+
+  try {
+    const [viewsRaw, clicksRaw, totalBundlesCount] = await Promise.all([
+      redis.get('stats:total_views'),
+      redis.get('stats:total_clicks'),
+      redis.scard('bundles:all'),
+    ]);
+
+    const totalViews = parseInt(viewsRaw || 0, 10);
+    const totalClicks = parseInt(clicksRaw || 0, 10);
+    const totalBundles = parseInt(totalBundlesCount || 0, 10);
+    const ctr = totalViews > 0 ? ((totalClicks / totalViews) * 100).toFixed(1) : '0.0';
+
+    return res.json({
+      success: true,
+      totalViews,
+      totalClicks,
+      totalBundles,
+      ctr: `${ctr}%`,
+    });
+  } catch (err) {
+    console.error('Error fetching analytics overview:', err);
+    return res.status(500).json({ error: 'Failed to retrieve analytics overview' });
   }
 });
 
@@ -374,8 +647,10 @@ app.post('/api/view-bundle/:id', viewLimiter, async (req, res) => {
       }
     }
 
-    // Record view in Redis stats hash
+    // Record view in Redis stats hash and total counters
     try {
+      await redis.incr(`bundle:${id}:views`);
+      await redis.incr('stats:total_views');
       await redis.hincrby(`bundle:${id}:stats`, 'views', 1);
     } catch (statsErr) {
       console.warn('Failed to record view stats:', statsErr.message);
@@ -466,6 +741,7 @@ app.post('/api/view-bundle/:id', viewLimiter, async (req, res) => {
         influencerAvatar: bundleData.influencerAvatar || '',
         influencerBio: bundleData.influencerBio || '',
         cpaLink: bundleData.cpaLink || '',
+        customOfferLink: bundleData.customOfferLink || '',
         tgLink: bundleData.tgLink || '',
         subBundles: sanitizedSubBundles,
       },
