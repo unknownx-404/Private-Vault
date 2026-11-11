@@ -209,7 +209,7 @@ app.post(['/api/create-bundle', '/api/bundles'], createBundleLimiter, requireAdm
     // Store complete multi-bundle payload in Redis
     await redis.set(`bundle:${bundleId}`, {
       subBundles: sanitizedSubBundles,
-      influencerName: influencerName || 'Mia Rose ✨',
+      influencerName: influencerName || 'Emily ✨',
       influencerAvatar: influencerAvatar || '',
       influencerBio: influencerBio || '',
       cpaLink: cpaLink || '',
@@ -315,7 +315,7 @@ app.get('/api/bundles', requireAdminAuth, async (req, res) => {
 
           return {
             id,
-            influencerName: bundleData.influencerName || 'Mia Rose ✨',
+            influencerName: bundleData.influencerName || 'Emily ✨',
             influencerBio: bundleData.influencerBio || '',
             title: subBundles[0]?.title || 'VIP Exclusive Media Drop',
             mediaCount,
@@ -737,7 +737,7 @@ app.post('/api/view-bundle/:id', viewLimiter, async (req, res) => {
       userId: userHash,
       referralCount: userShares,
       data: {
-        influencerName: bundleData.influencerName || 'Mia Rose ✨',
+        influencerName: bundleData.influencerName || 'Emily ✨',
         influencerAvatar: bundleData.influencerAvatar || '',
         influencerBio: bundleData.influencerBio || '',
         cpaLink: bundleData.cpaLink || '',

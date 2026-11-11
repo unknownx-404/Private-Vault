@@ -19,8 +19,12 @@
   <meta name="twitter:description" content="Tap to reveal exclusive photo & video collection before the link expires...">
   <meta name="twitter:image" content="/preview-thumb.jpg">
 
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://private-vault-k0sz.onrender.com" crossorigin>
+  <link rel="dns-prefetch" href="https://private-vault-k0sz.onrender.com">
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
     rel="stylesheet">
@@ -805,14 +809,13 @@
       display: block;
       width: 100%;
       height: auto;
-      max-height: 78dvh;
-      min-height: 240px;
-      object-fit: cover;
+      max-width: 100%;
+      object-fit: contain;
       background: #000;
       border-radius: 17px;
       pointer-events: none;
       filter: blur(25px);
-      transform: scale(1.05); /* prevents blur edges clipping */
+      transform: scale(1.02); /* prevents blur edges clipping */
       will-change: filter, transform;
       transition: filter 0.4s ease, transform 0.4s ease;
     }
@@ -1192,7 +1195,7 @@
       <!-- Left Circle Slot: Glowing Rose Ring & Avatar -->
       <div class="avatar-ring">
         <div class="avatar-inner">
-          <img id="creatorAvatarImg" class="avatar-img" src="" alt="Avatar" style="display: none;">
+          <img id="creatorAvatarImg" class="avatar-img" src="" alt="Avatar" style="display: none;" loading="eager" decoding="async">
           <span id="creatorAvatarDefaultIcon" class="avatar-default-icon">🌸</span>
         </div>
       </div>
@@ -1200,7 +1203,7 @@
       <!-- Brand Title Slot: Influencer Name & Verified Badge -->
       <div class="profile-text-wrap">
         <div class="influencer-name-row">
-          <span class="influencer-name" id="creatorNameDisplay">Mia Rose ✨</span>
+          <span class="influencer-name" id="creatorNameDisplay">Emily ✨</span>
           <span class="verified-badge" title="Verified Creator">✓</span>
         </div>
         <div class="profile-subtext">
@@ -1307,6 +1310,9 @@
 
     // Global Dynamic Country-Based CPA Routing Engine
     let detectedVisitorCountry = null;
+    try {
+      detectedVisitorCountry = sessionStorage.getItem('visitor_detected_country') || null;
+    } catch (e) {}
     let resolvedDynamicCpaOfferLink = null;
     let globalCpaSettingsCache = null;
 
@@ -1320,6 +1326,7 @@
             globalCpaSettingsCache = settingsData;
             if (settingsData.detectedCountry) {
               detectedVisitorCountry = String(settingsData.detectedCountry).toUpperCase().trim();
+              try { sessionStorage.setItem('visitor_detected_country', detectedVisitorCountry); } catch (e) {}
             }
           }
         }
@@ -1331,25 +1338,27 @@
       if (!detectedVisitorCountry) {
         try {
           const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 2000);
+          const timeout = setTimeout(() => controller.abort(), 1500);
           const geoRes = await fetch('https://get.geojs.io/v1/ip/country.json', { signal: controller.signal });
           clearTimeout(timeout);
           if (geoRes.ok) {
             const geoData = await geoRes.json();
             if (geoData && geoData.country) {
               detectedVisitorCountry = String(geoData.country).toUpperCase().trim();
+              try { sessionStorage.setItem('visitor_detected_country', detectedVisitorCountry); } catch (e) {}
             }
           }
         } catch (e) {
           try {
             const controller2 = new AbortController();
-            const timeout2 = setTimeout(() => controller2.abort(), 2000);
+            const timeout2 = setTimeout(() => controller2.abort(), 1500);
             const geoRes2 = await fetch('https://ipapi.co/json/', { signal: controller2.signal });
             clearTimeout(timeout2);
             if (geoRes2.ok) {
               const geoData2 = await geoRes2.json();
               if (geoData2 && geoData2.country_code) {
                 detectedVisitorCountry = String(geoData2.country_code).toUpperCase().trim();
+                try { sessionStorage.setItem('visitor_detected_country', detectedVisitorCountry); } catch (e) {}
               }
             }
           } catch (e2) {}
@@ -1669,21 +1678,24 @@
               if (item.type === 'video') {
                 const video = document.createElement('video');
                 video.src = blobUrl;
+                video.preload = 'metadata';
                 video.playsInline = true;
                 video.muted = true;
                 video.style.setProperty('filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
                 video.style.setProperty('-webkit-filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
                 video.style.setProperty('pointer-events', 'none', 'important');
-                video.style.setProperty('transform', 'scale(1.05)', 'important');
+                video.style.setProperty('transform', 'scale(1.02)', 'important');
                 mediaCard.appendChild(video);
               } else {
                 const img = document.createElement('img');
                 img.src = blobUrl;
                 img.alt = item.name || 'Expired Media';
+                img.loading = 'lazy';
+                img.decoding = 'async';
                 img.style.setProperty('filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
                 img.style.setProperty('-webkit-filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
                 img.style.setProperty('pointer-events', 'none', 'important');
-                img.style.setProperty('transform', 'scale(1.05)', 'important');
+                img.style.setProperty('transform', 'scale(1.02)', 'important');
                 mediaCard.appendChild(img);
               }
 
@@ -1738,6 +1750,7 @@
           if (item.type === 'video') {
             const video = document.createElement('video');
             video.src = blobUrl;
+            video.preload = 'metadata';
             video.playsInline = true;
             video.muted = true;
             video.loop = true;
@@ -1751,7 +1764,8 @@
             const img = document.createElement('img');
             img.src = blobUrl;
             img.alt = item.name || 'Exclusive Media';
-            img.loading = 'eager';
+            img.loading = 'lazy';
+            img.decoding = 'async';
             img.setAttribute('ondragstart', 'return false;');
             mediaCard.appendChild(img);
           }
@@ -1903,6 +1917,7 @@
             if (item.type === 'video') {
               const video = document.createElement('video');
               video.src = blobUrl;
+              video.preload = 'metadata';
               video.playsInline = true;
               video.muted = true;
               video.loop = true;
@@ -1916,7 +1931,8 @@
               const img = document.createElement('img');
               img.src = blobUrl;
               img.alt = item.name || 'Exclusive Media';
-              img.loading = 'eager';
+              img.loading = 'lazy';
+              img.decoding = 'async';
               img.setAttribute('ondragstart', 'return false;');
               mediaCard.appendChild(img);
             }
@@ -2036,7 +2052,7 @@
 
         // Open share channel intent
         const shareUrl = getViralShareUrl();
-        const creatorName = globalBundleData?.influencerName || 'Mia Rose';
+        const creatorName = globalBundleData?.influencerName || 'Emily';
         const shareText = `Check out ${creatorName}'s exclusive secret vault before it vanishes! 🤫🔥`;
 
         if (channel === 'telegram') {
@@ -2285,6 +2301,74 @@
       timerPill.classList.add('expired');
     }
 
+    // Render Bundle Payload (both for instant sessionStorage cache and live network response)
+    function renderBundlePayload(result) {
+      if (!result || !result.data) return;
+
+      currentUserId = result.userId || currentUserId;
+      currentReferralCount = result.referralCount || 0;
+      globalBundleData = result.data;
+
+      const subBundles = globalBundleData.subBundles || [];
+
+      // Dynamic Paywall Links with strict protocol validation & Geo CPA routing
+      const resolvedCpa = getDynamicCpaOfferUrl(globalBundleData.cpaLink);
+      if (btnCpaOffer) {
+        btnCpaOffer.href = sanitizeSafeUrl(resolvedCpa, 'https://example.com/cpa-offer');
+      }
+      if (globalBundleData.tgLink && btnTelegramVip) {
+        btnTelegramVip.href = sanitizeSafeUrl(globalBundleData.tgLink, 'https://t.me/your_private_channel');
+      }
+
+      // Apply Influencer Branding (Name & Avatar)
+      const influencerName = globalBundleData.influencerName || 'Emily ✨';
+      if (creatorNameDisplay) {
+        creatorNameDisplay.textContent = influencerName;
+      }
+      if (paywallSubtitle) {
+        paywallSubtitle.textContent = `Unlock ${influencerName.replace(/[✨🌸💖]/g, '').trim()}'s full collection & private VIP content`;
+      }
+
+      if (globalBundleData.influencerAvatar && creatorAvatarImg && creatorAvatarDefaultIcon) {
+        creatorAvatarImg.src = globalBundleData.influencerAvatar;
+        creatorAvatarImg.style.display = 'block';
+        creatorAvatarDefaultIcon.style.display = 'none';
+      }
+
+      if (globalBundleData.influencerBio) {
+        const bioElem = document.querySelector('.profile-subtext');
+        if (bioElem) {
+          bioElem.textContent = globalBundleData.influencerBio;
+        }
+      }
+
+      // Hide status loader
+      if (statusCard) {
+        statusCard.style.display = 'none';
+      }
+
+      // Clear and render each sub-bundle card
+      mediaFeed.innerHTML = '';
+      subBundles.forEach((sb, idx) => {
+        renderSubBundleCard(sb, idx);
+      });
+
+      // Check if any free_view_once subbundle is already expired
+      const hasExpiredSubBundle = subBundles.some(sb => sb.type === 'free_view_once' && sb.expired);
+      if (hasExpiredSubBundle) {
+        paywall.classList.add('active');
+        timerIcon.textContent = '🔒';
+        timerDigits.textContent = 'LOCKED';
+        timerPill.classList.add('expired');
+      }
+
+      // Start background referral status poller if any card requires sharing and hasn't unlocked
+      const hasShareGated = subBundles.some(sb => sb.type === 'share_unlock' && !sb.unlocked && getLocalShareCount(bundleId, sb.id) < (sb.shareTarget || 3));
+      if (hasShareGated && !referralPollInterval) {
+        referralPollInterval = setInterval(pollReferralProgress, 3500);
+      }
+    }
+
     // Main initialization & lifecycle
     async function initViewBundle() {
       if (!bundleId) {
@@ -2305,9 +2389,26 @@
       }
       activeBackendUrl = apiBase;
 
-      // Initialize Global Country-Based Dynamic CPA Routing in background
-      initGlobalCpaRouting(apiBase);
+      // 1. Instant 0ms Visual Rendering from sessionStorage cache (non-blocking)
+      const cacheKey = `bundle_cache_${bundleId}`;
+      let renderedFromCache = false;
+      try {
+        const cachedRaw = sessionStorage.getItem(cacheKey);
+        if (cachedRaw) {
+          const cachedData = JSON.parse(cachedRaw);
+          if (cachedData && cachedData.data) {
+            renderBundlePayload(cachedData);
+            renderedFromCache = true;
+          }
+        }
+      } catch (e) {}
 
+      // 2. Initialize Global Country-Based Dynamic CPA Routing in background (non-blocking)
+      setTimeout(() => {
+        initGlobalCpaRouting(apiBase);
+      }, 0);
+
+      // 3. Authenticate & fetch fresh bundle state from backend
       try {
         const response = await fetch(`${apiBase}/api/view-bundle/${encodeURIComponent(bundleId)}`, {
           method: 'POST',
@@ -2322,12 +2423,14 @@
 
         // 403: Already Viewed
         if (response.status === 403) {
+          try { sessionStorage.removeItem(cacheKey); } catch (e) {}
           showDummyLockedCard();
           return;
         }
 
         // 404: Not Found
         if (response.status === 404) {
+          try { sessionStorage.removeItem(cacheKey); } catch (e) {}
           statusCard.innerHTML = `
             <div class="dummy-lock-icon">🌸</div>
             <div class="status-title">DROP NOT FOUND</div>
@@ -2341,68 +2444,21 @@
           throw new Error(result.error || 'Failed to authenticate bundle view.');
         }
 
-        currentUserId = result.userId;
-        currentReferralCount = result.referralCount || 0;
-        globalBundleData = result.data;
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify(result));
+        } catch (e) {}
 
-        const subBundles = globalBundleData.subBundles || [];
-
-        // Dynamic Paywall Links with strict protocol validation & Geo CPA routing
-        const resolvedCpa = getDynamicCpaOfferUrl(globalBundleData.cpaLink);
-        btnCpaOffer.href = sanitizeSafeUrl(resolvedCpa, 'https://example.com/cpa-offer');
-        if (globalBundleData.tgLink) {
-          btnTelegramVip.href = sanitizeSafeUrl(globalBundleData.tgLink, 'https://t.me/your_private_channel');
-        }
-
-        // Apply Influencer Branding (Name & Avatar)
-        const influencerName = globalBundleData.influencerName || 'Mia Rose ✨';
-        creatorNameDisplay.textContent = influencerName;
-        paywallSubtitle.textContent = `Unlock ${influencerName.replace(/[✨🌸💖]/g, '').trim()}'s full collection & private VIP content`;
-
-        if (globalBundleData.influencerAvatar) {
-          creatorAvatarImg.src = globalBundleData.influencerAvatar;
-          creatorAvatarImg.style.display = 'block';
-          creatorAvatarDefaultIcon.style.display = 'none';
-        }
-
-        if (globalBundleData.influencerBio) {
-          const bioElem = document.querySelector('.profile-subtext');
-          if (bioElem) {
-            bioElem.textContent = globalBundleData.influencerBio;
-          }
-        }
-
-        // Hide status loader
-        statusCard.style.display = 'none';
-
-        // Clear and render each sub-bundle card
-        mediaFeed.innerHTML = '';
-        subBundles.forEach((sb, idx) => {
-          renderSubBundleCard(sb, idx);
-        });
-
-        // Check if any free_view_once subbundle is already expired
-        const hasExpiredSubBundle = subBundles.some(sb => sb.type === 'free_view_once' && sb.expired);
-        if (hasExpiredSubBundle) {
-          paywall.classList.add('active');
-          timerIcon.textContent = '🔒';
-          timerDigits.textContent = 'LOCKED';
-          timerPill.classList.add('expired');
-        }
-
-        // Start background referral status poller if any card requires sharing and hasn't unlocked
-        const hasShareGated = subBundles.some(sb => sb.type === 'share_unlock' && !sb.unlocked && getLocalShareCount(bundleId, sb.id) < (sb.shareTarget || 3));
-        if (hasShareGated && !referralPollInterval) {
-          referralPollInterval = setInterval(pollReferralProgress, 3500);
-        }
+        renderBundlePayload(result);
 
       } catch (err) {
         console.error('View error:', err);
-        statusCard.innerHTML = `
-          <div class="dummy-lock-icon">⚠️</div>
-          <div class="status-title">CONNECTION ERROR</div>
-          <div class="status-desc">${err.message || 'Unable to communicate with the verification server.'}</div>
-        `;
+        if (!renderedFromCache) {
+          statusCard.innerHTML = `
+            <div class="dummy-lock-icon">⚠️</div>
+            <div class="status-title">CONNECTION ERROR</div>
+            <div class="status-desc">${err.message || 'Unable to communicate with the verification server.'}</div>
+          `;
+        }
       }
     }
 

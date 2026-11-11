@@ -829,13 +829,19 @@
       overflow: hidden;
       border: 1px solid var(--border-subtle);
       background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .media-thumb-card img,
     .media-thumb-card video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
     }
 
     .media-thumb-badge {
@@ -1760,7 +1766,7 @@
           <!-- Profile Pill -->
           <div class="admin-profile-pill">
             <div class="admin-avatar" id="headerAvatarIcon">🌸</div>
-            <span class="admin-label" id="headerModelName">E ✨</span>
+            <span class="admin-label" id="headerModelName">Emily ✨</span>
           </div>
         </div>
       </header>
@@ -1812,7 +1818,7 @@
           <div class="persona-target-chip">
             <span class="chip-dot"></span>
             <span style="color: var(--text-muted);">Persona:</span>
-            <strong id="statModelName">Mia Rose ✨</strong>
+            <strong id="statModelName">Emily ✨</strong>
             <span style="color: var(--text-dim);">•</span>
             <span id="statModelBio" style="color: #10b981;">Active Now 🟢</span>
           </div>
@@ -1893,7 +1899,7 @@
               <label class="form-label" for="influencerNameInput">
                 <span>Model / Creator Name</span>
               </label>
-              <input type="text" id="influencerNameInput" class="form-input" value="Mia Rose ✨" placeholder="e.g. Mia Rose ✨" oninput="updateLivePreview()">
+              <input type="text" id="influencerNameInput" class="form-input" value="Emily ✨" placeholder="e.g. Emily ✨" oninput="updateLivePreview()">
             </div>
 
             <!-- Bio / Subtitle -->
@@ -1926,7 +1932,7 @@
                   </div>
                   <div>
                     <div class="mini-name-title">
-                      <span id="miniPreviewName">Mia Rose ✨</span>
+                      <span id="miniPreviewName">Emily ✨</span>
                       <span style="color: #60a5fa; font-size: 0.8rem;">✓</span>
                     </div>
                     <div class="mini-bio-subtext" id="miniPreviewBio">Active Now 🟢</div>
@@ -2547,7 +2553,7 @@
     }
 
     function updateLivePreview() {
-      const name = document.getElementById('influencerNameInput').value.trim() || 'Mia Rose ✨';
+      const name = document.getElementById('influencerNameInput').value.trim() || 'Emily ✨';
       const bio = document.getElementById('influencerBioInput').value.trim() || 'Active Now 🟢';
 
       document.getElementById('miniPreviewName').textContent = name;
@@ -2900,7 +2906,7 @@
       }
 
       const btn = document.getElementById('btnPublishBundle');
-      const influencerName = document.getElementById('influencerNameInput').value.trim() || 'Mia Rose ✨';
+      const influencerName = document.getElementById('influencerNameInput').value.trim() || 'Emily ✨';
       const influencerBio = document.getElementById('influencerBioInput').value.trim() || 'Active Now 🟢';
       const tgLink = document.getElementById('tgLinkInput').value.trim() || 'https://t.me/your_private_channel';
       const cpaLink = document.getElementById('defaultCpaLinkInput').value.trim() || 'https://example.com/cpa-offer';
@@ -3303,7 +3309,7 @@
           </td>
           <td>
             <div style="display: flex; flex-direction: column; gap: 0.15rem;">
-              <span style="font-weight: 700; color: #fff;">${bundle.influencerName || 'Mia Rose ✨'}</span>
+              <span style="font-weight: 700; color: #fff;">${bundle.influencerName || 'Emily ✨'}</span>
               <span style="font-size: 0.74rem; color: var(--text-muted);">${bundle.title || 'VIP Exclusive Drop'}</span>
               ${hasCustomOffer ? `<span style="font-size: 0.7rem; color: #f59e0b;" title="${bundle.customOfferLink}">🔗 Custom CPA Override</span>` : ''}
             </div>
