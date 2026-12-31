@@ -1913,6 +1913,182 @@
       }
     }
 
+    /* =========================================================================
+       VIDEO END POPUP EDITOR & LIVE MOBILE PREVIEW
+       ========================================================================= */
+    .popup-editor-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.85fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .popup-editor-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .popup-btn-config-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    .popup-btn-config-box {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .popup-btn-config-header {
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #f1f5f9;
+    }
+
+    .popup-preview-stage {
+      background: radial-gradient(circle at 50% 25%, #241028 0%, #0f0813 78%);
+      border: 1px solid rgba(255, 133, 162, 0.24);
+      border-radius: 24px;
+      padding: 1.2rem 1rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 360px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .popup-preview-stage-label {
+      position: absolute;
+      top: 0.8rem;
+      left: 0.9rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: rgba(255, 245, 247, 0.6);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .popup-preview-phone-sheet {
+      width: 100%;
+      max-width: 330px;
+      background: rgba(26, 13, 30, 0.96);
+      border: 1px solid rgba(255, 133, 162, 0.35);
+      border-radius: 24px;
+      padding: 1.15rem 1rem 1.1rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(255, 117, 140, 0.16);
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .popup-preview-phone-sheet::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #ff758c, #f7a8b8, #38bdf8);
+    }
+
+    .popup-preview-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: 0 auto 0.15rem;
+    }
+
+    .popup-preview-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      margin: 0 auto;
+      background: rgba(255, 133, 162, 0.14);
+      border: 1px solid rgba(255, 133, 162, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      box-shadow: 0 0 18px rgba(255, 117, 140, 0.25);
+    }
+
+    .popup-preview-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .popup-preview-instruction {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 133, 162, 0.22);
+      border-radius: 14px;
+      padding: 0.72rem 0.82rem;
+      font-size: 0.78rem;
+      color: #f3d9e2;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-break: break-word;
+      text-align: left;
+    }
+
+    .popup-preview-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .popup-preview-btn-tg,
+    .popup-preview-btn-watch {
+      width: 100%;
+      height: 42px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      pointer-events: none;
+    }
+
+    .popup-preview-btn-tg {
+      background: linear-gradient(135deg, #0088cc 0%, #3b82f6 100%);
+      box-shadow: 0 6px 18px rgba(0, 136, 204, 0.35);
+    }
+
+    .popup-preview-btn-watch {
+      background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+      box-shadow: 0 6px 18px rgba(255, 117, 140, 0.38);
+    }
+
+    @media (max-width: 980px) {
+      .popup-editor-grid,
+      .popup-btn-config-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     /* Responsive */
     @media (max-width: 1280px) {
       .main-bento-grid {
@@ -1984,6 +2160,9 @@
         </button>
         <button class="sidebar-nav-btn" data-tooltip="Geo CPA Manager" onclick="scrollToSection('geoCpaCard')">
           <span>🌍</span>
+        </button>
+        <button class="sidebar-nav-btn" data-tooltip="Video End Popup" onclick="scrollToSection('videoPopupCard')">
+          <span>🎬</span>
         </button>
         <button class="sidebar-nav-btn" data-tooltip="Bundle Management" onclick="scrollToSection('bundleManagerSection')">
           <span>📦</span>
@@ -2578,6 +2757,115 @@
         </div>
 
         <!-- =================================================================
+             CARD: VIDEO END POPUP CUSTOMIZER (FULL WIDTH BENTO CARD)
+             ================================================================= -->
+        <section class="bento-card" id="videoPopupCard">
+          <div class="bento-card-header" style="flex-wrap: wrap; gap: 1rem;">
+            <div class="bento-card-title-group">
+              <div class="bento-card-icon" style="background: rgba(255, 117, 140, 0.14); color: #ff758c;">🎬</div>
+              <div>
+                <h2 class="bento-card-title">Video End Popup</h2>
+                <p class="bento-card-desc">Customize the mobile-optimized popup shown right after any video finishes playing.</p>
+              </div>
+            </div>
+
+            <label class="toggle-option-card" id="popupEnabledCard" for="popupEnabledToggle" style="padding: 0.48rem 0.85rem; width: auto; min-width: 175px;">
+              <div class="toggle-option-info">
+                <span class="toggle-option-title" id="popupEnabledLabel">Popup Enabled</span>
+              </div>
+              <span class="toggle-switch">
+                <input type="checkbox" id="popupEnabledToggle" checked onchange="updateVideoPopupPreview()">
+                <span class="toggle-slider"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="popup-editor-grid">
+            <!-- Left: Editor Controls -->
+            <div class="popup-editor-fields">
+              <div class="form-group">
+                <label class="form-label" for="popupTitleInput">
+                  <span>Popup Heading</span>
+                  <span class="form-label-hint">Top title</span>
+                </label>
+                <input type="text" id="popupTitleInput" class="form-input" maxlength="120" value="Want to Watch the Full Video? 🔥" placeholder="e.g. Want to Watch the Full Video? 🔥" oninput="updateVideoPopupPreview()">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="popupInstructionInput">
+                  <span>Instruction Box Text</span>
+                  <span class="form-label-hint">Supports multiple lines & emojis</span>
+                </label>
+                <textarea id="popupInstructionInput" class="form-textarea" maxlength="600" style="min-height: 92px; height: auto;" placeholder="Write your custom instructions here..." oninput="updateVideoPopupPreview()">To unlock the full HD video and exclusive clips, choose one of the options below.</textarea>
+              </div>
+
+              <div class="popup-btn-config-grid">
+                <!-- Button 1: Telegram -->
+                <div class="popup-btn-config-box">
+                  <div class="popup-btn-config-header">
+                    <span style="color: #38bdf8;">✈️</span> Button 1 (Telegram)
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="popupTgTextInput" style="font-size: 0.74rem;">Button Name</label>
+                    <input type="text" id="popupTgTextInput" class="form-input" maxlength="50" value="Join Telegram" placeholder="Join Telegram" oninput="updateVideoPopupPreview()">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="popupTgUrlInput" style="font-size: 0.74rem;">
+                      <span>Link URL</span>
+                      <span class="form-label-hint">Optional</span>
+                    </label>
+                    <input type="url" id="popupTgUrlInput" class="form-input" placeholder="Leave blank for bundle TG link">
+                  </div>
+                </div>
+
+                <!-- Button 2: Direct Watch -->
+                <div class="popup-btn-config-box">
+                  <div class="popup-btn-config-header">
+                    <span style="color: #ff758c;">▶️</span> Button 2 (Direct Watch)
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="popupWatchTextInput" style="font-size: 0.74rem;">Button Name</label>
+                    <input type="text" id="popupWatchTextInput" class="form-input" maxlength="50" value="Direct Watch" placeholder="Direct Watch" oninput="updateVideoPopupPreview()">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="popupWatchUrlInput" style="font-size: 0.74rem;">
+                      <span>Link URL</span>
+                      <span class="form-label-hint">Optional</span>
+                    </label>
+                    <input type="url" id="popupWatchUrlInput" class="form-input" placeholder="Leave blank for Geo-CPA link">
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" id="btnSaveVideoPopup" class="btn-save-geo" onclick="saveVideoPopupSettings()">
+                <span>💾 Save Popup Settings</span>
+              </button>
+            </div>
+
+            <!-- Right: Live Mobile Popup Preview -->
+            <div class="popup-preview-stage">
+              <span class="popup-preview-stage-label">Live Mobile Preview</span>
+              <div class="popup-preview-phone-sheet" id="popupPreviewSheet">
+                <div class="popup-preview-handle"></div>
+                <div class="popup-preview-icon">🔥</div>
+                <div class="popup-preview-title" id="popupPreviewTitle">Want to Watch the Full Video? 🔥</div>
+                <div class="popup-preview-instruction" id="popupPreviewInstruction">To unlock the full HD video and exclusive clips, choose one of the options below.</div>
+                <div class="popup-preview-actions">
+                  <div class="popup-preview-btn-tg">
+                    <span>✈️</span>
+                    <span id="popupPreviewTgBtn">Join Telegram</span>
+                  </div>
+                  <div class="popup-preview-btn-watch">
+                    <span>▶️</span>
+                    <span id="popupPreviewWatchBtn">Direct Watch</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================================================================
              CARD 4: BUNDLE MANAGEMENT DATA TABLE (FULL WIDTH BENTO CARD)
              ================================================================= -->
         <section class="bento-card table-bento-card" id="bundleManagerSection">
@@ -2847,12 +3135,13 @@
       updateLivePreview();
       syncMediaOptionControls();
 
-      // Parallel data fetching for analytics, bundle manager, root target, and geo-rules
+      // Parallel data fetching for analytics, bundle manager, root target, geo-rules, and video popup
       await Promise.all([
         fetchAnalyticsOverview(),
         fetchBundlesList(),
         fetchLatestBundleInfo(),
-        fetchGlobalCpaSettings()
+        fetchGlobalCpaSettings(),
+        fetchVideoPopupSettings()
       ]);
     }
 
@@ -3591,6 +3880,123 @@
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<span>💾 Save Global Settings</span>';
+      }
+    }
+
+    // =========================================================================
+    // 5.1. VIDEO END POPUP SETTINGS & LIVE PREVIEW
+    // =========================================================================
+    function updateVideoPopupPreview() {
+      const enabled = !!document.getElementById('popupEnabledToggle')?.checked;
+      const title = document.getElementById('popupTitleInput')?.value.trim() || 'Want to Watch the Full Video? 🔥';
+      const instruction = document.getElementById('popupInstructionInput')?.value.trim() || '';
+      const tgText = document.getElementById('popupTgTextInput')?.value.trim() || 'Join Telegram';
+      const watchText = document.getElementById('popupWatchTextInput')?.value.trim() || 'Direct Watch';
+
+      const card = document.getElementById('popupEnabledCard');
+      const label = document.getElementById('popupEnabledLabel');
+      const sheet = document.getElementById('popupPreviewSheet');
+      const instrPreview = document.getElementById('popupPreviewInstruction');
+
+      if (card) card.classList.toggle('active', enabled);
+      if (label) label.textContent = enabled ? 'Popup Enabled' : 'Popup Disabled';
+      if (sheet) sheet.style.opacity = enabled ? '1' : '0.45';
+
+      const titleEl = document.getElementById('popupPreviewTitle');
+      const tgEl = document.getElementById('popupPreviewTgBtn');
+      const watchEl = document.getElementById('popupPreviewWatchBtn');
+
+      if (titleEl) titleEl.textContent = title;
+      if (instrPreview) {
+        instrPreview.textContent = instruction;
+        instrPreview.style.display = instruction ? 'block' : 'none';
+      }
+      if (tgEl) tgEl.textContent = tgText;
+      if (watchEl) watchEl.textContent = watchText;
+    }
+
+    async function fetchVideoPopupSettings() {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/settings/video-popup`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.success && data.popup) {
+            const p = data.popup;
+            const enabledEl = document.getElementById('popupEnabledToggle');
+            const titleEl = document.getElementById('popupTitleInput');
+            const instrEl = document.getElementById('popupInstructionInput');
+            const tgTextEl = document.getElementById('popupTgTextInput');
+            const tgUrlEl = document.getElementById('popupTgUrlInput');
+            const watchTextEl = document.getElementById('popupWatchTextInput');
+            const watchUrlEl = document.getElementById('popupWatchUrlInput');
+
+            if (enabledEl) enabledEl.checked = p.enabled !== false;
+            if (titleEl) titleEl.value = p.title || '';
+            if (instrEl) instrEl.value = p.instruction || '';
+            if (tgTextEl) tgTextEl.value = p.telegramBtnText || 'Join Telegram';
+            if (tgUrlEl) tgUrlEl.value = p.telegramBtnUrl || '';
+            if (watchTextEl) watchTextEl.value = p.directWatchBtnText || 'Direct Watch';
+            if (watchUrlEl) watchUrlEl.value = p.directWatchBtnUrl || '';
+            updateVideoPopupPreview();
+          }
+        }
+      } catch (err) {
+        console.warn('Error loading video popup settings:', err);
+      }
+    }
+
+    async function saveVideoPopupSettings() {
+      const btn = document.getElementById('btnSaveVideoPopup');
+      const enabled = !!document.getElementById('popupEnabledToggle')?.checked;
+      const title = document.getElementById('popupTitleInput')?.value.trim() || '';
+      const instruction = document.getElementById('popupInstructionInput')?.value.trim() || '';
+      const telegramBtnText = document.getElementById('popupTgTextInput')?.value.trim() || 'Join Telegram';
+      const telegramBtnUrl = document.getElementById('popupTgUrlInput')?.value.trim() || '';
+      const directWatchBtnText = document.getElementById('popupWatchTextInput')?.value.trim() || 'Direct Watch';
+      const directWatchBtnUrl = document.getElementById('popupWatchUrlInput')?.value.trim() || '';
+
+      if (telegramBtnUrl && !/^https?:\/\//i.test(telegramBtnUrl)) {
+        showToast('Telegram button URL must start with http:// or https://', false);
+        return;
+      }
+      if (directWatchBtnUrl && !/^https?:\/\//i.test(directWatchBtnUrl)) {
+        showToast('Direct Watch button URL must start with http:// or https://', false);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Saving Popup Settings...</span>';
+
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/settings/video-popup`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-key': activePasscode || VALID_PASSCODE
+          },
+          body: JSON.stringify({
+            enabled,
+            title,
+            instruction,
+            telegramBtnText,
+            telegramBtnUrl,
+            directWatchBtnText,
+            directWatchBtnUrl
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showToast('Video End Popup settings saved!');
+          updateVideoPopupPreview();
+        } else {
+          showToast(data.error || 'Failed to save popup settings', false);
+        }
+      } catch (err) {
+        showToast('Connection error while saving popup settings', false);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>💾 Save Popup Settings</span>';
       }
     }
 

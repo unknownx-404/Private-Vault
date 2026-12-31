@@ -750,6 +750,81 @@ app.post('/api/settings/cpa', requireAdminAuth, async (req, res) => {
   }
 });
 
+// Default Video End Popup Configuration
+const DEFAULT_VIDEO_END_POPUP = {
+  enabled: true,
+  title: 'Want to Watch the Full Video? 🔥',
+  instruction: 'To unlock the full HD video and exclusive clips, choose one of the options below.',
+  telegramBtnText: 'Join Telegram',
+  telegramBtnUrl: '',
+  directWatchBtnText: 'Direct Watch',
+  directWatchBtnUrl: '',
+};
+
+function sanitizeHttpUrl(raw) {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  return /^https?:\/\//i.test(trimmed) ? trimmed : '';
+}
+
+function sanitizeVideoEndPopup(raw) {
+  let obj = raw;
+  if (typeof raw === 'string') {
+    try { obj = JSON.parse(raw); } catch (e) { obj = null; }
+  }
+  if (!obj || typeof obj !== 'object') {
+    return { ...DEFAULT_VIDEO_END_POPUP };
+  }
+  return {
+    enabled: typeof obj.enabled === 'boolean' ? obj.enabled : DEFAULT_VIDEO_END_POPUP.enabled,
+    title: typeof obj.title === 'string' && obj.title.trim() ? obj.title.trim().slice(0, 120) : DEFAULT_VIDEO_END_POPUP.title,
+    instruction: typeof obj.instruction === 'string' ? obj.instruction.trim().slice(0, 600) : DEFAULT_VIDEO_END_POPUP.instruction,
+    telegramBtnText: typeof obj.telegramBtnText === 'string' && obj.telegramBtnText.trim() ? obj.telegramBtnText.trim().slice(0, 50) : DEFAULT_VIDEO_END_POPUP.telegramBtnText,
+    telegramBtnUrl: sanitizeHttpUrl(obj.telegramBtnUrl),
+    directWatchBtnText: typeof obj.directWatchBtnText === 'string' && obj.directWatchBtnText.trim() ? obj.directWatchBtnText.trim().slice(0, 50) : DEFAULT_VIDEO_END_POPUP.directWatchBtnText,
+    directWatchBtnUrl: sanitizeHttpUrl(obj.directWatchBtnUrl),
+  };
+}
+
+// 6.2.1. Video End Popup Settings Endpoints
+app.get('/api/settings/video-popup', async (req, res) => {
+  if (!redis) {
+    return res.status(500).json({ error: 'Database connection not configured' });
+  }
+
+  try {
+    const rawPopup = await redis.get('video_end_popup_settings');
+    const popup = sanitizeVideoEndPopup(rawPopup);
+    return res.json({ success: true, popup });
+  } catch (err) {
+    console.error('Error retrieving video end popup settings:', err);
+    return res.status(500).json({ error: 'Failed to retrieve video end popup settings' });
+  }
+});
+
+app.post('/api/settings/video-popup', requireAdminAuth, async (req, res) => {
+  if (!redis) {
+    return res.status(500).json({ error: 'Database connection not configured' });
+  }
+
+  try {
+    const popup = {
+      ...sanitizeVideoEndPopup(req.body),
+      updatedAt: Date.now(),
+    };
+    await redis.set('video_end_popup_settings', popup);
+    return res.json({
+      success: true,
+      message: 'Video end popup settings saved successfully',
+      popup,
+    });
+  } catch (err) {
+    console.error('Error saving video end popup settings:', err);
+    return res.status(500).json({ error: 'Failed to save video end popup settings' });
+  }
+});
+
 // 7. View Bundle & Referral Tracking Engine (Rate Limited to 30 req/min per IP)
 app.post('/api/view-bundle/:id', viewLimiter, async (req, res) => {
   if (!redis) {
@@ -886,10 +961,14 @@ app.post('/api/view-bundle/:id', viewLimiter, async (req, res) => {
       })
     );
 
-    // Fetch global CPA settings for reset duration
+    // Fetch global CPA settings (for reset duration) & Video End Popup settings
     let globalResetTime = 60;
+    let videoEndPopup = { ...DEFAULT_VIDEO_END_POPUP };
     try {
-      const rawSettings = await redis.get('global_cpa_settings');
+      const [rawSettings, rawPopup] = await Promise.all([
+        redis.get('global_cpa_settings'),
+        redis.get('video_end_popup_settings'),
+      ]);
       let settings = rawSettings;
       if (typeof rawSettings === 'string') {
         try { settings = JSON.parse(rawSettings); } catch (e) {}
@@ -897,6 +976,7 @@ app.post('/api/view-bundle/:id', viewLimiter, async (req, res) => {
       if (settings && settings.resetExpiredTime) {
         globalResetTime = Math.max(1, parseInt(settings.resetExpiredTime, 10) || 60);
       }
+      videoEndPopup = sanitizeVideoEndPopup(rawPopup);
     } catch (e) {}
 
     return res.json({
@@ -911,6 +991,7 @@ app.post('/api/view-bundle/:id', viewLimiter, async (req, res) => {
         customOfferLink: bundleData.customOfferLink || '',
         tgLink: bundleData.tgLink || '',
         resetExpiredTime: globalResetTime,
+        videoEndPopup,
         subBundles: sanitizedSubBundles,
       },
     });
