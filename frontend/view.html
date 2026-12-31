@@ -829,6 +829,25 @@
       transform: scale(1) !important;
     }
 
+    /* Normal (Blur OFF) State */
+    .media-item-wrapper.normal-view,
+    .media-card.normal-view {
+      cursor: default;
+    }
+
+    .media-item-wrapper.normal-view img,
+    .media-item-wrapper.normal-view video,
+    .media-card.normal-view img,
+    .media-card.normal-view video {
+      filter: blur(0px) !important;
+      transform: scale(1) !important;
+    }
+
+    .media-item-wrapper.normal-view video,
+    .media-card.normal-view video {
+      pointer-events: auto !important;
+    }
+
     /* Media Overlay Badge (Centered Tap-to-Unblur / Circular Glass Fire Badge) */
     .media-badge-overlay,
     .media-item-overlay,
@@ -1306,6 +1325,10 @@
     let activeBlobUrls = [];
     let countdownInterval = null;
     let isRevealed = false;
+    let hasOneTimeViewSubBundle = false;
+    let hasBlurSubBundle = false;
+    let activeOneTimeCard = null;
+    let activeOneTimeSubBundleId = null;
     let activeBackendUrl = BACKEND_URL;
 
     // Global Dynamic Country-Based CPA Routing & Expiration Engine
@@ -1660,17 +1683,24 @@
       return fallback;
     }
 
-    // Render a Free View-Once Sub-Bundle Card
+    // Render a Free / Optional View-Once Sub-Bundle Card
     async function renderFreeViewOnceCard(subBundle, card) {
       const body = card.querySelector('.subbundle-view-body');
       body.innerHTML = '';
 
       const items = subBundle.items || [];
       const timerDuration = subBundle.timerSeconds || 60;
+      const blurEnabled = typeof subBundle.blurEnabled === 'boolean' ? subBundle.blurEnabled : true;
+      const oneTimeView = typeof subBundle.oneTimeView === 'boolean' ? subBundle.oneTimeView : true;
       const chip = card.querySelector('.subbundle-status-chip');
 
-      // 1. If already expired (e.g. user refreshes the page or re-opens link after expiration)
-      if (subBundle.expired) {
+      if (oneTimeView) {
+        activeOneTimeCard = card;
+        activeOneTimeSubBundleId = subBundle.id;
+      }
+
+      // 1. If one-time view is ON and already expired (e.g. user refreshes after expiration)
+      if (oneTimeView && subBundle.expired) {
         if (chip) {
           chip.className = 'subbundle-status-chip chip-free';
           chip.innerHTML = '<span>🔒</span> Expired';
@@ -1747,12 +1777,87 @@
         return;
       }
 
-      // 2. Not expired yet: Render with Individual Tap-to-Unblur Media Cards
+      // 2. Not expired yet: Render media items (blur optional, one-time view optional)
       const cardMediaCards = [];
+
+      const startOneTimeCountdown = () => {
+        if (!oneTimeView || isRevealed) return;
+        isRevealed = true;
+        timerIcon.textContent = '⏱️';
+        timerPill.classList.remove('expired');
+        timerPill.classList.add('active-countdown');
+
+        startCountdown(
+          timerDuration,
+          null,
+          () => {
+            const videos = card.querySelectorAll('video');
+            videos.forEach(v => {
+              try { v.pause(); } catch (e) { }
+            });
+
+            const mediaElems = card.querySelectorAll('img, video');
+            mediaElems.forEach(el => {
+              el.style.setProperty('filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
+              el.style.setProperty('-webkit-filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
+              el.style.setProperty('pointer-events', 'none', 'important');
+              el.style.setProperty('transform', 'scale(1.05)', 'important');
+            });
+
+            cardMediaCards.forEach(mc => {
+              mc.classList.remove('revealed', 'normal-view');
+              mc.classList.add('expired-locked');
+              mc.style.pointerEvents = 'none';
+
+              if (!mc.querySelector('.media-card-expired-overlay')) {
+                const expiredOverlay = document.createElement('div');
+                expiredOverlay.className = 'media-card-expired-overlay';
+                expiredOverlay.innerHTML = `
+                  <div class="expired-badge">
+                    <span>🔒</span> ACCESS EXPIRED
+                  </div>
+                `;
+                mc.appendChild(expiredOverlay);
+              }
+            });
+
+            activeBlobUrls.forEach(url => {
+              try { URL.revokeObjectURL(url); } catch (e) { }
+            });
+            activeBlobUrls = [];
+
+            if (chip) {
+              chip.className = 'subbundle-status-chip chip-free';
+              chip.innerHTML = '<span>🔒</span> Expired';
+            }
+            timerDigits.textContent = '00:00';
+            timerPill.classList.remove('warning', 'active-countdown');
+            timerPill.classList.add('expired');
+
+            if (bundleId) {
+              try {
+                localStorage.setItem(`bundle_expired_at_${bundleId}`, Date.now().toString());
+              } catch (e) {}
+            }
+
+            const clientFingerprint = generateClientFingerprint();
+            fetch(`${activeBackendUrl}/api/expire-subbundle/${encodeURIComponent(bundleId)}/${encodeURIComponent(subBundle.id)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ userId: currentUserId, clientFingerprint })
+            }).catch(() => { });
+
+            document.body.classList.remove('screen-shield-active');
+            paywall.classList.add('active');
+          }
+        );
+      };
 
       for (const item of items) {
         const mediaCard = document.createElement('div');
-        mediaCard.className = 'media-card media-item-wrapper';
+        mediaCard.className = blurEnabled
+          ? 'media-card media-item-wrapper'
+          : 'media-card media-item-wrapper normal-view';
         cardMediaCards.push(mediaCard);
 
         try {
@@ -1763,13 +1868,18 @@
             video.src = blobUrl;
             video.preload = 'metadata';
             video.playsInline = true;
-            video.muted = true;
-            video.loop = true;
-            video.setAttribute('controlsList', 'nodownload nofullscreen noplaybackrate');
-            video.setAttribute('disablePictureInPicture', '');
             video.setAttribute('playsinline', '');
             video.setAttribute('webkit-playsinline', '');
             video.setAttribute('ondragstart', 'return false;');
+            if (blurEnabled) {
+              video.muted = true;
+              video.loop = true;
+              video.setAttribute('controlsList', 'nodownload nofullscreen noplaybackrate');
+              video.setAttribute('disablePictureInPicture', '');
+            } else {
+              video.controls = true;
+              video.setAttribute('controlsList', 'nodownload');
+            }
             mediaCard.appendChild(video);
           } else {
             const img = document.createElement('img');
@@ -1781,120 +1891,51 @@
             mediaCard.appendChild(img);
           }
 
-          // Centered Tap-to-View Circular Fire Badge Overlay
-          const badgeOverlay = document.createElement('div');
-          badgeOverlay.className = 'media-badge-overlay media-item-overlay telegram-spoiler-overlay';
-          badgeOverlay.innerHTML = `
-            <div class="circle-fire-badge unblur-badge-content unlock-badge">
-              <span class="fire-emoji unblur-badge-icon unlock-icon">🔥</span>
-              <span class="badge-text unblur-badge-text unlock-text">Tap to view</span>
-            </div>
-          `;
-          mediaCard.appendChild(badgeOverlay);
+          if (blurEnabled) {
+            // Centered Tap-to-View Circular Fire Badge Overlay
+            const badgeOverlay = document.createElement('div');
+            badgeOverlay.className = 'media-badge-overlay media-item-overlay telegram-spoiler-overlay';
+            badgeOverlay.innerHTML = `
+              <div class="circle-fire-badge unblur-badge-content unlock-badge">
+                <span class="fire-emoji unblur-badge-icon unlock-icon">🔥</span>
+                <span class="badge-text unblur-badge-text unlock-text">Tap to view</span>
+              </div>
+            `;
+            mediaCard.appendChild(badgeOverlay);
 
-          // Individual Tap-to-Reveal / Unblur Handler
-          const handleItemClick = function () {
-            if (mediaCard.classList.contains('expired-locked')) return;
+            // Individual Tap-to-Reveal / Unblur Handler
+            const handleItemClick = function () {
+              if (mediaCard.classList.contains('expired-locked')) return;
 
-            // Start countdown timer on first unblur in Free View-Once sub-bundle
-            if (!isRevealed) {
-              isRevealed = true;
-              timerIcon.textContent = '⏱️';
-              timerPill.classList.add('active-countdown');
-
-              // Start countdown
-              startCountdown(
-                timerDuration,
-                null,
-                // When remaining <= 0 (Timer Expiry):
-                () => {
-                  // a) Immediately stop all video playbacks: video.pause()
-                  const videos = card.querySelectorAll('video');
-                  videos.forEach(v => {
-                    try { v.pause(); } catch (e) { }
-                  });
-
-                  // b) Instantly add blur CSS class to all images and videos within that sub-bundle card:
-                  const mediaElems = card.querySelectorAll('img, video');
-                  mediaElems.forEach(el => {
-                    el.style.setProperty('filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
-                    el.style.setProperty('-webkit-filter', 'blur(35px) brightness(0.4) saturate(140%)', 'important');
-                    el.style.setProperty('pointer-events', 'none', 'important');
-                    el.style.setProperty('transform', 'scale(1.05)', 'important');
-                  });
-
-                  // Lock all media cards and prevent further clicks
-                  cardMediaCards.forEach(mc => {
-                    mc.classList.remove('revealed');
-                    mc.classList.add('expired-locked');
-                    mc.style.pointerEvents = 'none';
-
-                    if (!mc.querySelector('.media-card-expired-overlay')) {
-                      const expiredOverlay = document.createElement('div');
-                      expiredOverlay.className = 'media-card-expired-overlay';
-                      expiredOverlay.innerHTML = `
-                        <div class="expired-badge">
-                          <span>🔒</span> ACCESS EXPIRED
-                        </div>
-                      `;
-                      mc.appendChild(expiredOverlay);
-                    }
-                  });
-
-                  // c) Wipe all in-memory Blob references via URL.revokeObjectURL() so raw files cannot be retrieved
-                  activeBlobUrls.forEach(url => {
-                    try { URL.revokeObjectURL(url); } catch (e) { }
-                  });
-                  activeBlobUrls = [];
-
-                  // Update sub-bundle status chip & top timer pill
-                  if (chip) {
-                    chip.className = 'subbundle-status-chip chip-free';
-                    chip.innerHTML = '<span>🔒</span> Expired';
-                  }
-                  timerDigits.textContent = '00:00';
-                  timerPill.classList.remove('warning', 'active-countdown');
-                  timerPill.classList.add('expired');
-
-                  // Save client expired timestamp for global reset duration tracking
-                  if (bundleId) {
-                    try {
-                      localStorage.setItem(`bundle_expired_at_${bundleId}`, Date.now().toString());
-                    } catch (e) {}
-                  }
-
-                  // Mark expired on backend
-                  const clientFingerprint = generateClientFingerprint();
-                  fetch(`${activeBackendUrl}/api/expire-subbundle/${encodeURIComponent(bundleId)}/${encodeURIComponent(subBundle.id)}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ userId: currentUserId, clientFingerprint })
-                  }).catch(() => { });
-
-                  // e) Smoothly display the locked Paywall overlay containing Full Access and Join TG Private buttons
-                  document.body.classList.remove('screen-shield-active');
-                  paywall.classList.add('active');
-                }
-              );
-            }
-
-            // Toggle individual revealed state
-            const isNowRevealed = mediaCard.classList.toggle('revealed');
-            const video = mediaCard.querySelector('video');
-            if (video) {
-              if (isNowRevealed) {
-                video.play().catch(() => { });
-              } else {
-                video.pause();
+              // Start countdown timer on first unblur if One-Time View is enabled
+              if (oneTimeView) {
+                startOneTimeCountdown();
               }
-            }
-          };
 
-          mediaCard.addEventListener('click', handleItemClick);
+              // Toggle individual revealed state
+              const isNowRevealed = mediaCard.classList.toggle('revealed');
+              const video = mediaCard.querySelector('video');
+              if (video) {
+                if (isNowRevealed) {
+                  video.play().catch(() => { });
+                } else {
+                  video.pause();
+                }
+              }
+            };
+
+            mediaCard.addEventListener('click', handleItemClick);
+          }
+
           body.appendChild(mediaCard);
         } catch (err) {
           console.error('Error rendering media item blob:', err);
         }
+      }
+
+      // If One-Time View is ON and Blur is OFF, media is immediately visible so start countdown now
+      if (oneTimeView && !blurEnabled && items.length > 0) {
+        startOneTimeCountdown();
       }
     }
 
@@ -1925,9 +1966,12 @@
           </div>
         `;
 
+        const blurEnabled = typeof subBundle.blurEnabled === 'boolean' ? subBundle.blurEnabled : true;
         for (const item of subBundle.items) {
           const mediaCard = document.createElement('div');
-          mediaCard.className = 'media-card media-item-wrapper';
+          mediaCard.className = blurEnabled
+            ? 'media-card media-item-wrapper'
+            : 'media-card media-item-wrapper normal-view';
 
           try {
             const blobUrl = await resolveMediaRenderUrl(item.data);
@@ -1937,13 +1981,18 @@
               video.src = blobUrl;
               video.preload = 'metadata';
               video.playsInline = true;
-              video.muted = true;
-              video.loop = true;
-              video.setAttribute('controlsList', 'nodownload nofullscreen noplaybackrate');
-              video.setAttribute('disablePictureInPicture', '');
               video.setAttribute('playsinline', '');
               video.setAttribute('webkit-playsinline', '');
               video.setAttribute('ondragstart', 'return false;');
+              if (blurEnabled) {
+                video.muted = true;
+                video.loop = true;
+                video.setAttribute('controlsList', 'nodownload nofullscreen noplaybackrate');
+                video.setAttribute('disablePictureInPicture', '');
+              } else {
+                video.controls = true;
+                video.setAttribute('controlsList', 'nodownload');
+              }
               mediaCard.appendChild(video);
             } else {
               const img = document.createElement('img');
@@ -1955,29 +2004,31 @@
               mediaCard.appendChild(img);
             }
 
-            // Centered Tap-to-View Circular Fire Badge Overlay
-            const badgeOverlay = document.createElement('div');
-            badgeOverlay.className = 'media-badge-overlay media-item-overlay telegram-spoiler-overlay';
-            badgeOverlay.innerHTML = `
-              <div class="circle-fire-badge unblur-badge-content unlock-badge">
-                <span class="fire-emoji unblur-badge-icon unlock-icon">🔥</span>
-                <span class="badge-text unblur-badge-text unlock-text">Tap to view</span>
-              </div>
-            `;
-            mediaCard.appendChild(badgeOverlay);
+            if (blurEnabled) {
+              // Centered Tap-to-View Circular Fire Badge Overlay
+              const badgeOverlay = document.createElement('div');
+              badgeOverlay.className = 'media-badge-overlay media-item-overlay telegram-spoiler-overlay';
+              badgeOverlay.innerHTML = `
+                <div class="circle-fire-badge unblur-badge-content unlock-badge">
+                  <span class="fire-emoji unblur-badge-icon unlock-icon">🔥</span>
+                  <span class="badge-text unblur-badge-text unlock-text">Tap to view</span>
+                </div>
+              `;
+              mediaCard.appendChild(badgeOverlay);
 
-            // Tap anywhere on card to toggle unblur
-            mediaCard.addEventListener('click', () => {
-              const isNowRevealed = mediaCard.classList.toggle('revealed');
-              const video = mediaCard.querySelector('video');
-              if (video) {
-                if (isNowRevealed) {
-                  video.play().catch(() => { });
-                } else {
-                  video.pause();
+              // Tap anywhere on card to toggle unblur
+              mediaCard.addEventListener('click', () => {
+                const isNowRevealed = mediaCard.classList.toggle('revealed');
+                const video = mediaCard.querySelector('video');
+                if (video) {
+                  if (isNowRevealed) {
+                    video.play().catch(() => { });
+                  } else {
+                    video.pause();
+                  }
                 }
-              }
-            });
+              });
+            }
 
             body.appendChild(mediaCard);
           } catch (e) {
@@ -2203,8 +2254,10 @@
       // Option C does NOT show any photo/video counter badge
       const countBadgeHtml = isCpa ? '' : `<span class="subbundle-count-pill">${formatMediaCount(subBundle)}</span>`;
 
+      const oneTimeView = typeof subBundle.oneTimeView === 'boolean' ? subBundle.oneTimeView : true;
+      const blurEnabled = typeof subBundle.blurEnabled === 'boolean' ? subBundle.blurEnabled : true;
       let chipClass = 'chip-free';
-      let chipText = '🌸 View-Once';
+      let chipText = oneTimeView ? '🌸 View-Once' : (blurEnabled ? '🌫️ Tap to View' : '✨ Exclusive');
       if (subBundle.type === 'share_unlock') {
         const localShares = getLocalShareCount(bundleId, subBundle.id);
         const target = subBundle.shareTarget || 3;
@@ -2329,6 +2382,24 @@
 
       const subBundles = globalBundleData.subBundles || [];
 
+      hasOneTimeViewSubBundle = subBundles.some(
+        sb => sb.type === 'free_view_once' && (typeof sb.oneTimeView === 'boolean' ? sb.oneTimeView : true)
+      );
+      hasBlurSubBundle = subBundles.some(
+        sb => (sb.type === 'free_view_once' || sb.type === 'share_unlock') && (typeof sb.blurEnabled === 'boolean' ? sb.blurEnabled : true)
+      );
+
+      if (!hasOneTimeViewSubBundle && bundleId) {
+        try { localStorage.removeItem(`bundle_expired_at_${bundleId}`); } catch (e) {}
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+        paywall.classList.remove('active');
+        timerPill.classList.remove('expired', 'warning', 'active-countdown');
+        document.body.classList.remove('screen-shield-active');
+      }
+
       // Dynamic Paywall Links with strict protocol validation & Geo CPA routing
       const resolvedCpa = getDynamicCpaOfferUrl(globalBundleData.cpaLink);
       if (btnCpaOffer) {
@@ -2374,13 +2445,27 @@
         renderSubBundleCard(sb, idx);
       });
 
-      // Check if any free_view_once subbundle is already expired
-      const hasExpiredSubBundle = subBundles.some(sb => sb.type === 'free_view_once' && sb.expired);
+      // Check if any free_view_once subbundle with oneTimeView enabled is already expired
+      const hasExpiredSubBundle = subBundles.some(
+        sb => sb.type === 'free_view_once' && (typeof sb.oneTimeView === 'boolean' ? sb.oneTimeView : true) && sb.expired
+      );
       if (hasExpiredSubBundle) {
         paywall.classList.add('active');
         timerIcon.textContent = '🔒';
         timerDigits.textContent = 'LOCKED';
         timerPill.classList.add('expired');
+      } else if (!hasOneTimeViewSubBundle && !hasBlurSubBundle) {
+        timerIcon.textContent = '✨';
+        timerDigits.textContent = 'LIVE';
+        timerPill.classList.remove('expired', 'warning', 'active-countdown');
+      } else if (!hasOneTimeViewSubBundle && hasBlurSubBundle) {
+        timerIcon.textContent = '👁️';
+        timerDigits.textContent = 'Tap to view';
+        timerPill.classList.remove('expired', 'warning', 'active-countdown');
+      } else if (!isRevealed) {
+        timerIcon.textContent = '🔒';
+        timerDigits.textContent = 'Tap to view';
+        timerPill.classList.remove('expired', 'warning', 'active-countdown');
       }
 
       // Start background referral status poller if any card requires sharing and hasn't unlocked
@@ -2550,16 +2635,16 @@
       }
     });
 
-    // 5. Anti-Bypass Security: Tab switch & background app switch auto-expire
+    // 5. Anti-Bypass Security: Tab switch & background app switch auto-expire (only for One-Time View drops)
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && isRevealed) {
-        triggerVanishAndLock();
+      if (document.hidden && isRevealed && hasOneTimeViewSubBundle) {
+        triggerVanishAndLock(activeOneTimeCard, activeOneTimeSubBundleId);
       }
     });
 
-    // 6. Anti-Recording: Screen Shield on window blur
+    // 6. Anti-Recording: Screen Shield on window blur (only for One-Time View drops)
     window.addEventListener('blur', () => {
-      if (isRevealed && !paywall.classList.contains('active')) {
+      if (isRevealed && hasOneTimeViewSubBundle && !paywall.classList.contains('active')) {
         document.body.classList.add('screen-shield-active');
       }
     });

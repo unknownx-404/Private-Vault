@@ -117,7 +117,7 @@ app.post(['/api/create-bundle', '/api/bundles'], createBundleLimiter, requireAdm
   }
 
   try {
-    let { subBundles, items, timerSeconds, influencerName, influencerAvatar, influencerBio, cpaLink, tgLink, customOfferLink } = req.body;
+    let { subBundles, items, timerSeconds, blurEnabled: topBlurEnabled, oneTimeView: topOneTimeView, influencerName, influencerAvatar, influencerBio, cpaLink, tgLink, customOfferLink } = req.body;
 
     // Normalization & Backward Compatibility
     if (!subBundles || !Array.isArray(subBundles) || subBundles.length === 0) {
@@ -128,6 +128,8 @@ app.post(['/api/create-bundle', '/api/bundles'], createBundleLimiter, requireAdm
             title: 'VIP Exclusive Media Drop',
             type: 'free_view_once',
             timerSeconds: timerSeconds ?? 60,
+            blurEnabled: typeof topBlurEnabled === 'boolean' ? topBlurEnabled : false,
+            oneTimeView: typeof topOneTimeView === 'boolean' ? topOneTimeView : false,
             shareTarget: 0,
             items,
           },
@@ -185,6 +187,8 @@ app.post(['/api/create-bundle', '/api/bundles'], createBundleLimiter, requireAdm
       const items = isCpa ? [] : (Array.isArray(sb.items) ? sb.items : []);
       const photoCount = isCpa ? 0 : items.filter((i) => i.type === 'image').length;
       const videoCount = isCpa ? 0 : items.filter((i) => i.type === 'video').length;
+      const blurEnabled = isCpa ? false : (typeof sb.blurEnabled === 'boolean' ? sb.blurEnabled : false);
+      const oneTimeView = type === 'free_view_once' ? (typeof sb.oneTimeView === 'boolean' ? sb.oneTimeView : false) : false;
 
       return {
         id: sb.id || `sub_${idx + 1}_` + crypto.randomBytes(3).toString('hex'),
@@ -195,6 +199,8 @@ app.post(['/api/create-bundle', '/api/bundles'], createBundleLimiter, requireAdm
         cpaLink: sb.targetUrl ? String(sb.targetUrl).trim() : (sb.cpaLink ? String(sb.cpaLink).trim() : ''),
         type,
         timerSeconds: parseInt(sb.timerSeconds, 10) || 60,
+        blurEnabled,
+        oneTimeView,
         shareTarget: Math.max(1, parseInt(sb.shareTarget, 10) || 3),
         photoCount,
         videoCount,
@@ -293,6 +299,8 @@ app.get('/api/bundles', requireAdminAuth, async (req, res) => {
               title: 'Deleted / Expired Drop',
               mediaCount: 0,
               timerSeconds: 0,
+              blurEnabled: false,
+              oneTimeView: false,
               customOfferLink: '',
               status: 'expired',
               createdAt: 0,
@@ -310,6 +318,15 @@ app.get('/api/bundles', requireAdminAuth, async (req, res) => {
             }
           }
 
+          const firstMediaSb = subBundles.find((sb) => sb.type === 'free_view_once' || sb.type === 'share_unlock');
+          const firstViewSb = subBundles.find((sb) => sb.type === 'free_view_once');
+          const blurEnabled = firstMediaSb
+            ? (typeof firstMediaSb.blurEnabled === 'boolean' ? firstMediaSb.blurEnabled : true)
+            : false;
+          const oneTimeView = firstViewSb
+            ? (typeof firstViewSb.oneTimeView === 'boolean' ? firstViewSb.oneTimeView : true)
+            : false;
+
           const views = parseInt(viewsVal || statsData?.views || 0, 10);
           const clicks = parseInt(clicksVal || statsData?.cpa_clicks || 0, 10);
 
@@ -320,6 +337,8 @@ app.get('/api/bundles', requireAdminAuth, async (req, res) => {
             title: subBundles[0]?.title || 'VIP Exclusive Media Drop',
             mediaCount,
             timerSeconds: subBundles[0]?.timerSeconds || bundleData.timerSeconds || 60,
+            blurEnabled,
+            oneTimeView,
             customOfferLink: bundleData.customOfferLink || '',
             status: bundleData.status || 'active',
             createdAt: bundleData.createdAt || Date.now(),
@@ -403,7 +422,7 @@ app.patch('/api/bundles/:id', requireAdminAuth, async (req, res) => {
       return res.status(404).json({ error: 'Bundle not found' });
     }
 
-    const { customOfferLink, status, timerSeconds, influencerName, influencerBio, setLatest } = req.body || {};
+    const { customOfferLink, status, timerSeconds, blurEnabled, oneTimeView, influencerName, influencerBio, setLatest } = req.body || {};
 
     if (customOfferLink !== undefined) {
       bundleData.customOfferLink = typeof customOfferLink === 'string' ? customOfferLink.trim() : '';
@@ -422,6 +441,22 @@ app.patch('/api/bundles/:id', requireAdminAuth, async (req, res) => {
       bundleData.timerSeconds = sec;
       bundleData.subBundles.forEach((sb) => {
         if (sb.type === 'free_view_once') sb.timerSeconds = sec;
+      });
+    }
+    if (blurEnabled !== undefined && Array.isArray(bundleData.subBundles)) {
+      const blurVal = Boolean(blurEnabled);
+      bundleData.subBundles.forEach((sb) => {
+        if (sb.type === 'free_view_once' || sb.type === 'share_unlock') {
+          sb.blurEnabled = blurVal;
+        }
+      });
+    }
+    if (oneTimeView !== undefined && Array.isArray(bundleData.subBundles)) {
+      const oneTimeVal = Boolean(oneTimeView);
+      bundleData.subBundles.forEach((sb) => {
+        if (sb.type === 'free_view_once') {
+          sb.oneTimeView = oneTimeVal;
+        }
       });
     }
 
@@ -800,24 +835,31 @@ app.post('/api/view-bundle/:id', viewLimiter, async (req, res) => {
         if (sb.type === 'share_unlock') {
           const target = sb.shareTarget || 3;
           const isUnlocked = userShares >= target;
+          const blurEnabled = typeof sb.blurEnabled === 'boolean' ? sb.blurEnabled : true;
           return {
             id: sb.id,
             title: sb.title,
             type: 'share_unlock',
             shareTarget: target,
             unlocked: isUnlocked,
+            blurEnabled,
+            oneTimeView: false,
             photoCount,
             videoCount,
             itemCount,
             items: sb.items || [],
           };
         } else if (sb.type === 'free_view_once') {
-          const isExpired = await redis.get(`expired:${id}:${sb.id}:${userHash}`);
+          const blurEnabled = typeof sb.blurEnabled === 'boolean' ? sb.blurEnabled : true;
+          const oneTimeView = typeof sb.oneTimeView === 'boolean' ? sb.oneTimeView : true;
+          const isExpired = oneTimeView ? await redis.get(`expired:${id}:${sb.id}:${userHash}`) : false;
           return {
             id: sb.id,
             title: sb.title,
             type: 'free_view_once',
             timerSeconds: sb.timerSeconds || 60,
+            blurEnabled,
+            oneTimeView,
             expired: !!isExpired,
             photoCount,
             videoCount,
@@ -974,6 +1016,17 @@ app.post('/api/expire-subbundle/:bundleId/:subBundleId', async (req, res) => {
         .createHash('sha256')
         .update(`${ip}:${clientFingerprint || ''}`)
         .digest('hex');
+
+    // Do not expire sub-bundles where oneTimeView is explicitly disabled
+    try {
+      const bundleData = await redis.get(`bundle:${bundleId}`);
+      if (bundleData && Array.isArray(bundleData.subBundles)) {
+        const targetSb = bundleData.subBundles.find((sb) => sb.id === subBundleId);
+        if (targetSb && targetSb.oneTimeView === false) {
+          return res.json({ success: true, skipped: true, reason: 'One-time view is disabled for this drop' });
+        }
+      }
+    } catch (e) {}
 
     // Retrieve global resetExpiredTime setting
     let resetExpiredMinutes = 60;

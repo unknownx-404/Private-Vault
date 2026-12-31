@@ -842,6 +842,116 @@
       height: auto;
       object-fit: contain;
       display: block;
+      transition: filter 0.25s ease;
+    }
+
+    .media-thumb-grid.blur-preview .media-thumb-card img,
+    .media-thumb-grid.blur-preview .media-thumb-card video {
+      filter: blur(8px);
+      transform: scale(1.06);
+    }
+
+    /* Optional Blur & One-Time View Toggle Controls */
+    .media-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.7rem;
+    }
+
+    .toggle-option-card {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.7rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      cursor: pointer;
+      transition: var(--transition-smooth);
+      user-select: none;
+    }
+
+    .toggle-option-card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .toggle-option-card.active {
+      border-color: rgba(59, 130, 246, 0.45);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .toggle-option-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    .toggle-option-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .toggle-option-desc {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+      transition: 0.2s ease;
+    }
+
+    .toggle-slider::before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      transition: 0.2s ease;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background-color: var(--accent-blue);
+      box-shadow: 0 0 12px var(--accent-blue-glow);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(18px);
+    }
+
+    @media (max-width: 560px) {
+      .media-options-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .media-thumb-badge {
@@ -2109,7 +2219,7 @@
               </label>
               <div class="bundle-type-tabs">
                 <button type="button" class="bundle-type-tab tab-free active" onclick="switchBundleType('free_view_once')">
-                  🌸 View-Once
+                  🌸 Media Drop
                 </button>
                 <button type="button" class="bundle-type-tab tab-share" onclick="switchBundleType('share_unlock')">
                   🚀 Share-to-Unlock
@@ -2128,8 +2238,39 @@
               <input type="text" id="subBundleTitleInput" class="form-input" value="VIP Midnight Tease 🌙" placeholder="e.g. VIP Midnight Tease 🌙">
             </div>
 
-            <!-- View-Once Controls (Visible for free_view_once) -->
-            <div id="viewOnceControls" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <!-- Optional Blur & One-Time View Controls -->
+            <div id="mediaOptionsControls" class="form-group">
+              <label class="form-label">
+                <span>Display & View Controls</span>
+                <span class="form-label-hint">Default: Normal (OFF)</span>
+              </label>
+              <div class="media-options-grid">
+                <label class="toggle-option-card" id="blurOptionCard" for="blurEnabledToggle">
+                  <div class="toggle-option-info">
+                    <span class="toggle-option-title">🌫️ Blur Media</span>
+                    <span class="toggle-option-desc" id="blurOptionStatus">OFF • Normal clear view</span>
+                  </div>
+                  <span class="toggle-switch">
+                    <input type="checkbox" id="blurEnabledToggle" onchange="syncMediaOptionControls()">
+                    <span class="toggle-slider"></span>
+                  </span>
+                </label>
+
+                <label class="toggle-option-card" id="oneTimeOptionCard" for="oneTimeViewToggle">
+                  <div class="toggle-option-info">
+                    <span class="toggle-option-title">⏱️ One-Time View</span>
+                    <span class="toggle-option-desc" id="oneTimeOptionStatus">OFF • No expiry</span>
+                  </div>
+                  <span class="toggle-switch">
+                    <input type="checkbox" id="oneTimeViewToggle" onchange="syncMediaOptionControls()">
+                    <span class="toggle-slider"></span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- View-Once Timer Controls (Visible only when One-Time View is ON) -->
+            <div id="viewOnceControls" style="display: none; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
               <div class="form-group">
                 <label class="form-label" for="timerDurationSelect">
                   <span>Countdown Timer</span>
@@ -2550,7 +2691,31 @@
           </select>
         </div>
 
-        <div class="form-group">
+        <div class="form-group" style="gap: 0.55rem; padding: 0.25rem 0;">
+          <label class="toggle-option-card" id="modalBlurCard" for="modalBlurEnabledCheckbox">
+            <div class="toggle-option-info">
+              <span class="toggle-option-title">🌫️ Blur Media</span>
+              <span class="toggle-option-desc">Blur photos/videos with Tap to view overlay</span>
+            </div>
+            <span class="toggle-switch">
+              <input type="checkbox" id="modalBlurEnabledCheckbox" onchange="syncModalOptionControls()">
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+
+          <label class="toggle-option-card" id="modalOneTimeCard" for="modalOneTimeViewCheckbox">
+            <div class="toggle-option-info">
+              <span class="toggle-option-title">⏱️ One-Time View</span>
+              <span class="toggle-option-desc">Expire media after countdown timer ends</span>
+            </div>
+            <span class="toggle-switch">
+              <input type="checkbox" id="modalOneTimeViewCheckbox" onchange="syncModalOptionControls()">
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="form-group" id="modalTimerGroup">
           <label class="form-label" for="modalTimerSelect">
             <span>Timer Duration (Countdown)</span>
           </label>
@@ -2678,8 +2843,9 @@
       const options = { weekday: 'short', day: 'numeric', month: 'short' };
       document.getElementById('currentDateDisplay').textContent = `Today, ${now.toLocaleDateString('en-US', options)}`;
 
-      // Update Live Mini Preview
+      // Update Live Mini Preview & Optional Control States
       updateLivePreview();
+      syncMediaOptionControls();
 
       // Parallel data fetching for analytics, bundle manager, root target, and geo-rules
       await Promise.all([
@@ -2763,6 +2929,50 @@
     // =========================================================================
     // 4. CARD 2: BUNDLE STUDIO & MULTI-MEDIA STAGING
     // =========================================================================
+    function syncMediaOptionControls() {
+      const blurToggle = document.getElementById('blurEnabledToggle');
+      const oneTimeToggle = document.getElementById('oneTimeViewToggle');
+      const blurCard = document.getElementById('blurOptionCard');
+      const oneTimeCard = document.getElementById('oneTimeOptionCard');
+      const blurStatus = document.getElementById('blurOptionStatus');
+      const oneTimeStatus = document.getElementById('oneTimeOptionStatus');
+      const viewOnceBox = document.getElementById('viewOnceControls');
+      const mediaOptionsBox = document.getElementById('mediaOptionsControls');
+      const thumbGrid = document.getElementById('mediaThumbGrid');
+
+      const isBlur = !!blurToggle?.checked;
+      const isOneTime = !!oneTimeToggle?.checked;
+
+      if (blurCard) blurCard.classList.toggle('active', isBlur);
+      if (blurStatus) blurStatus.textContent = isBlur ? 'ON • Tap to unblur' : 'OFF • Normal clear view';
+      if (thumbGrid) thumbGrid.classList.toggle('blur-preview', isBlur);
+
+      if (oneTimeCard) {
+        oneTimeCard.classList.toggle('active', isOneTime);
+        oneTimeCard.style.display = currentSubBundleType === 'free_view_once' ? 'flex' : 'none';
+      }
+      if (oneTimeStatus) oneTimeStatus.textContent = isOneTime ? 'ON • Timer & vanish' : 'OFF • No expiry';
+
+      if (mediaOptionsBox) {
+        mediaOptionsBox.style.display = currentSubBundleType === 'cpa' ? 'none' : 'flex';
+      }
+      if (viewOnceBox) {
+        viewOnceBox.style.display = (currentSubBundleType === 'free_view_once' && isOneTime) ? 'grid' : 'none';
+      }
+    }
+
+    function syncModalOptionControls() {
+      const blurCb = document.getElementById('modalBlurEnabledCheckbox');
+      const oneTimeCb = document.getElementById('modalOneTimeViewCheckbox');
+      const blurCard = document.getElementById('modalBlurCard');
+      const oneTimeCard = document.getElementById('modalOneTimeCard');
+      const timerGroup = document.getElementById('modalTimerGroup');
+
+      if (blurCard) blurCard.classList.toggle('active', !!blurCb?.checked);
+      if (oneTimeCard) oneTimeCard.classList.toggle('active', !!oneTimeCb?.checked);
+      if (timerGroup) timerGroup.style.display = oneTimeCb?.checked ? 'flex' : 'none';
+    }
+
     function switchBundleType(type) {
       currentSubBundleType = type;
 
@@ -2770,31 +2980,29 @@
       const activeTab = document.querySelector(`.tab-${type === 'free_view_once' ? 'free' : (type === 'share_unlock' ? 'share' : 'cpa')}`);
       if (activeTab) activeTab.classList.add('active');
 
-      const viewOnceBox = document.getElementById('viewOnceControls');
       const shareBox = document.getElementById('shareUnlockControls');
       const cpaBox = document.getElementById('cpaCardControls');
       const mediaBox = document.getElementById('mediaUploadContainer');
       const titleInput = document.getElementById('subBundleTitleInput');
 
       if (type === 'free_view_once') {
-        viewOnceBox.style.display = 'grid';
         shareBox.style.display = 'none';
         cpaBox.style.display = 'none';
         mediaBox.style.display = 'flex';
         titleInput.value = 'VIP Midnight Tease 🌙';
       } else if (type === 'share_unlock') {
-        viewOnceBox.style.display = 'none';
         shareBox.style.display = 'block';
         cpaBox.style.display = 'none';
         mediaBox.style.display = 'flex';
         titleInput.value = 'Viral Secret Vault 🔒';
       } else if (type === 'cpa') {
-        viewOnceBox.style.display = 'none';
         shareBox.style.display = 'none';
         cpaBox.style.display = 'flex';
         mediaBox.style.display = 'none';
         titleInput.value = '1-on-1 Live Video Chat ✨';
       }
+
+      syncMediaOptionControls();
     }
 
     // Drag and Drop Setup
@@ -2981,6 +3189,8 @@
 
       const timerSeconds = parseInt(document.getElementById('timerDurationSelect').value, 10) || 60;
       const shareTarget = parseInt(document.getElementById('shareTargetSelect').value, 10) || 3;
+      const blurEnabled = type === 'cpa' ? false : !!document.getElementById('blurEnabledToggle')?.checked;
+      const oneTimeView = type === 'free_view_once' ? !!document.getElementById('oneTimeViewToggle')?.checked : false;
       const cpaDesc = document.getElementById('cpaCardDescInput').value.trim();
       const cpaBtn = document.getElementById('cpaCardBtnTextInput').value.trim();
       const cpaLink = document.getElementById('defaultCpaLinkInput').value.trim();
@@ -2990,6 +3200,8 @@
         title,
         type,
         timerSeconds,
+        blurEnabled,
+        oneTimeView,
         shareTarget,
         description: cpaDesc,
         buttonText: cpaBtn,
@@ -3037,13 +3249,22 @@
       stagedSubBundles.forEach((sb, idx) => {
         const row = document.createElement('div');
         row.className = 'staged-sb-row';
+        const modeTags = [];
+        if (sb.type !== 'cpa') {
+          modeTags.push(sb.blurEnabled ? '🌫️ Blur ON' : '👁️ Normal');
+        }
+        if (sb.type === 'free_view_once') {
+          modeTags.push(sb.oneTimeView ? `⏱️ One-Time (${sb.timerSeconds}s)` : '♾️ No Expiry');
+        } else if (sb.type === 'share_unlock') {
+          modeTags.push(`🚀 ${sb.shareTarget || 3} Shares`);
+        }
         row.innerHTML = `
           <div>
             <div class="staged-sb-title">
               <span>${sb.type === 'free_view_once' ? '🌸' : (sb.type === 'share_unlock' ? '🚀' : '💎')}</span>
               <span>${sb.title}</span>
             </div>
-            <div class="staged-sb-meta">${sb.items.length} items • ${sb.type}</div>
+            <div class="staged-sb-meta">${sb.items.length} items • ${modeTags.join(' • ')}</div>
           </div>
           <button type="button" class="btn-thumb-remove" style="position: static;" onclick="removeStagedSubBundle(${idx})">✕</button>
         `;
@@ -3059,6 +3280,8 @@
         const title = document.getElementById('subBundleTitleInput').value.trim() || 'VIP Exclusive Drop';
         const timerSeconds = parseInt(document.getElementById('timerDurationSelect').value, 10) || 60;
         const shareTarget = parseInt(document.getElementById('shareTargetSelect').value, 10) || 3;
+        const blurEnabled = currentSubBundleType === 'cpa' ? false : !!document.getElementById('blurEnabledToggle')?.checked;
+        const oneTimeView = currentSubBundleType === 'free_view_once' ? !!document.getElementById('oneTimeViewToggle')?.checked : false;
         const cpaDesc = document.getElementById('cpaCardDescInput').value.trim();
         const cpaBtn = document.getElementById('cpaCardBtnTextInput').value.trim();
         const cpaLink = document.getElementById('defaultCpaLinkInput').value.trim();
@@ -3088,6 +3311,8 @@
           title,
           type: currentSubBundleType,
           timerSeconds,
+          blurEnabled,
+          oneTimeView,
           shareTarget,
           description: cpaDesc,
           buttonText: cpaBtn,
@@ -3140,12 +3365,19 @@
           document.getElementById('generatedLinkInput').value = directViewUrl;
           document.getElementById('btnOpenLiveView').href = directViewUrl;
 
-          // Clear files & staged sub-bundles
+          // Clear files, reset optional toggles & staged sub-bundles
           currentMediaItems = [];
           stagedSubBundles = [];
           if (document.getElementById('customOfferLinkInput')) {
             document.getElementById('customOfferLinkInput').value = '';
           }
+          if (document.getElementById('blurEnabledToggle')) {
+            document.getElementById('blurEnabledToggle').checked = false;
+          }
+          if (document.getElementById('oneTimeViewToggle')) {
+            document.getElementById('oneTimeViewToggle').checked = false;
+          }
+          syncMediaOptionControls();
           renderMediaThumbGrid();
           renderStagedSubbundlesList();
 
@@ -3650,9 +3882,14 @@
             </div>
           </td>
           <td>
-            <span style="font-size: 0.78rem; font-weight: 600; background: rgba(255,255,255,0.04); padding: 2px 7px; border-radius: 6px;">
-              ${bundle.mediaCount || 0} items
-            </span>
+            <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+              <span style="font-size: 0.78rem; font-weight: 600; background: rgba(255,255,255,0.04); padding: 2px 7px; border-radius: 6px; width: fit-content;">
+                ${bundle.mediaCount || 0} items
+              </span>
+              <span style="font-size: 0.68rem; color: var(--text-muted); white-space: nowrap;">
+                ${bundle.blurEnabled ? '🌫️ Blur' : '👁️ Normal'} • ${bundle.oneTimeView ? `⏱️ 1-Time` : '♾️ No Expiry'}
+              </span>
+            </div>
           </td>
           <td>
             <span class="${isActive ? 'badge-status-active' : 'badge-status-expired'}">
@@ -3754,7 +3991,10 @@
       document.getElementById('modalCustomOfferInput').value = bundle.customOfferLink || '';
       document.getElementById('modalStatusSelect').value = bundle.status || 'active';
       document.getElementById('modalTimerSelect').value = String(bundle.timerSeconds || 60);
+      document.getElementById('modalBlurEnabledCheckbox').checked = !!bundle.blurEnabled;
+      document.getElementById('modalOneTimeViewCheckbox').checked = !!bundle.oneTimeView;
       document.getElementById('modalSetLatestCheckbox').checked = !!bundle.isLatest;
+      syncModalOptionControls();
 
       document.getElementById('editBundleModal').classList.add('show');
     }
@@ -3771,6 +4011,8 @@
       const customOfferLink = document.getElementById('modalCustomOfferInput').value.trim();
       const status = document.getElementById('modalStatusSelect').value;
       const timerSeconds = parseInt(document.getElementById('modalTimerSelect').value, 10) || 60;
+      const blurEnabled = !!document.getElementById('modalBlurEnabledCheckbox').checked;
+      const oneTimeView = !!document.getElementById('modalOneTimeViewCheckbox').checked;
       const setLatest = document.getElementById('modalSetLatestCheckbox').checked;
 
       btn.disabled = true;
@@ -3787,6 +4029,8 @@
             customOfferLink,
             status,
             timerSeconds,
+            blurEnabled,
+            oneTimeView,
             setLatest
           })
         });
